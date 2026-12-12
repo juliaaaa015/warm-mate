@@ -910,5 +910,361 @@ renderEvents();
 renderPosts();
 
 </script>
+  
+<style>
+/* 暖伴 1.1 暖心聊天室 */
+
+.page-back {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f5dfd7;
+  color: #81434b;
+  font-weight: bold;
+  margin-bottom: 18px;
+  padding: 12px 20px;
+  border: 1px solid #ead0c6;
+}
+
+.quick-replies {
+  background: #fff8f0;
+  border: 1px solid #efd9ce;
+  border-radius: 22px;
+  padding: 16px;
+  margin-top: 20px;
+}
+
+.quick-title {
+  color: #964653;
+  font-size: 20px;
+  font-weight: bold;
+  margin-bottom: 12px;
+}
+
+.reply-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.reply-button {
+  background: #f7e0da;
+  color: #653c39;
+  border: 1px solid #eccac5;
+  font-size: 17px;
+  min-height: 55px;
+  padding: 10px;
+}
+
+.reply-button:active {
+  background: #edbfc1;
+}
+
+.sticker-toggle {
+  width: 100%;
+  background: #f6e3cd;
+  color: #754d3e;
+  font-weight: bold;
+  margin-top: 14px;
+}
+
+.sticker-panel {
+  background: #fff5ec;
+  padding: 14px;
+  margin-top: 14px;
+  border-radius: 22px;
+  border: 1px solid #eddbd1;
+}
+
+.sticker-panel[hidden] {
+  display: none;
+}
+
+.sticker-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.sticker-button {
+  background: #fffdf9;
+  border: 1px solid #edd1c7;
+  color: #75433e;
+  border-radius: 20px;
+  padding: 12px 5px;
+}
+
+.sticker-emoji {
+  display: block;
+  font-size: 43px;
+  line-height: 1.4;
+}
+
+.sticker-label {
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.chat-sticker {
+  background: linear-gradient(
+    145deg, #f9dfda, #fff1db
+  );
+  border: 2px solid #efd2c5;
+  border-radius: 25px;
+  padding: 16px;
+  margin: 15px 0 15px auto;
+  width: 160px;
+  max-width: 80%;
+  text-align: center;
+}
+
+.chat-sticker .sticker-emoji {
+  font-size: 65px;
+}
+
+.chat-sticker .sticker-label {
+  font-size: 20px;
+}
+
+@media (max-width: 360px) {
+  .reply-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sticker-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+</style>
+
+<script>
+// ===========================
+// 暖伴 1.1 返回鍵
+// ===========================
+
+let currentWarmPage = "home";
+let warmPageHistory = [];
+
+const previousShowPage = showPage;
+
+showPage = function(id) {
+
+  if (id === "home") {
+    warmPageHistory = [];
+  } else if (id !== currentWarmPage) {
+    warmPageHistory.push(currentWarmPage);
+  }
+
+  currentWarmPage = id;
+
+  previousShowPage(id);
+};
+
+function warmGoBack() {
+
+  const previous = warmPageHistory.pop() || "home";
+
+  currentWarmPage = previous;
+
+  previousShowPage(previous);
+}
+
+document.querySelectorAll(".page").forEach(page => {
+
+  if (page.id === "home") return;
+
+  const back = document.createElement("button");
+
+  back.className = "page-back";
+  back.textContent = "‹ 返回";
+  back.onclick = warmGoBack;
+
+  page.prepend(back);
+});
+
+// ===========================
+// 建議回覆詞
+// ===========================
+
+const warmReplies = [
+  "您好呀！😊",
+  "早安，今天好嗎？",
+  "我今天很好！",
+  "您吃飯了嗎？",
+  "謝謝您的關心 ❤️",
+  "很高興認識您！",
+  "今天過得開心嗎？",
+  "改天一起聊天吧！",
+  "記得多喝水喔！",
+  "祝您身體健康！",
+  "晚安，好好休息 🌙",
+  "有空再聊喔！"
+];
+
+const warmChatInput =
+  document.querySelector("#chat .chat-input");
+
+const quickReplyBox =
+  document.createElement("div");
+
+quickReplyBox.className = "quick-replies";
+
+quickReplyBox.innerHTML = `
+  <div class="quick-title">
+    💬 不知道怎麼回覆？
+  </div>
+
+  <p class="muted">
+    點選一句喜歡的話，就能輕鬆回覆朋友。
+  </p>
+
+  <div class="reply-grid"></div>
+`;
+
+warmChatInput.after(quickReplyBox);
+
+const replyGrid =
+  quickReplyBox.querySelector(".reply-grid");
+
+warmReplies.forEach(text => {
+
+  const button = document.createElement("button");
+
+  button.className = "reply-button";
+  button.textContent = text;
+
+  button.onclick = function() {
+
+    document.getElementById(
+      "messageInput"
+    ).value = text;
+
+    notify("已選擇回覆，確認後按傳送");
+
+    warmChatInput.scrollIntoView({
+      behavior: "smooth",
+      block: "center"
+    });
+  };
+
+  replyGrid.appendChild(button);
+});
+
+// ===========================
+// 暖心貼圖
+// ===========================
+
+const warmStickers = [
+  ["🌞", "早安"],
+  ["🍵", "喝杯茶吧"],
+  ["🌷", "送您一朵花"],
+  ["🩷", "給您愛心"],
+  ["👍", "您真棒"],
+  ["🤗", "抱抱"],
+  ["😊", "開心"],
+  ["🙏", "謝謝您"],
+  ["🍚", "記得吃飯"],
+  ["💧", "多喝水"],
+  ["🎂", "生日快樂"],
+  ["🌙", "晚安"]
+];
+
+const stickerToggle =
+  document.createElement("button");
+
+stickerToggle.className = "sticker-toggle";
+stickerToggle.textContent = "🌸 傳送可愛貼圖";
+stickerToggle.setAttribute("aria-expanded", "false");
+
+quickReplyBox.after(stickerToggle);
+
+const stickerPanel =
+  document.createElement("div");
+
+stickerPanel.className = "sticker-panel";
+stickerPanel.hidden = true;
+
+stickerPanel.innerHTML = `
+  <div class="quick-title">
+    🌷 暖心貼圖
+  </div>
+
+  <p class="muted">
+    點一下貼圖即可傳送
+  </p>
+
+  <div class="sticker-grid"></div>
+`;
+
+stickerToggle.after(stickerPanel);
+
+stickerToggle.onclick = function() {
+
+  stickerPanel.hidden = !stickerPanel.hidden;
+
+  stickerToggle.setAttribute(
+    "aria-expanded",
+    String(!stickerPanel.hidden)
+  );
+
+  stickerToggle.textContent =
+    stickerPanel.hidden
+      ? "🌸 傳送可愛貼圖"
+      : "收起貼圖 ˄";
+};
+
+const stickerGrid =
+  stickerPanel.querySelector(".sticker-grid");
+
+warmStickers.forEach(([emoji, label]) => {
+
+  const button = document.createElement("button");
+
+  button.className = "sticker-button";
+
+  button.innerHTML = `
+    <span class="sticker-emoji">${emoji}</span>
+    <span class="sticker-label">${label}</span>
+  `;
+
+  button.onclick = function() {
+    sendWarmSticker(emoji, label);
+  };
+
+  stickerGrid.appendChild(button);
+});
+
+function sendWarmSticker(emoji, label) {
+
+  const sticker = document.createElement("div");
+
+  sticker.className = "chat-sticker";
+
+  const icon = document.createElement("span");
+  icon.className = "sticker-emoji";
+  icon.textContent = emoji;
+
+  const caption = document.createElement("span");
+  caption.className = "sticker-label";
+  caption.textContent = label;
+
+  sticker.appendChild(icon);
+  sticker.appendChild(caption);
+
+  document.getElementById(
+    "messages"
+  ).appendChild(sticker);
+
+  notify("已傳送展示貼圖 ♡");
+
+  sticker.scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
+}
+
+console.log("暖伴 Warm Mate 1.1 已載入");
+</script>
+
 </body>
 </html>
