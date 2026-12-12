@@ -1,0 +1,914 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>暖伴 Warm Mate</title>
+
+<style>
+:root {
+  --pink: #f5d5d2;
+  --rose: #b95060;
+  --cream: #fff5e9;
+  --white: #fffdf9;
+  --text: #533b36;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+  background: var(--cream);
+  color: var(--text);
+  font-size: 18px;
+}
+
+button, input, textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  min-height: 48px;
+  border-radius: 18px;
+  padding: 12px 20px;
+}
+
+button:focus-visible, input:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #853747;
+}
+
+.primary {
+  background: var(--rose);
+  color: white;
+  font-weight: bold;
+}
+
+.secondary {
+  background: var(--pink);
+  color: var(--text);
+}
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  padding: 16px;
+  background: #f9dfda;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 3px 12px #80504012;
+}
+
+.brand {
+  font-size: 25px;
+  font-weight: bold;
+  color: #933e49;
+}
+
+.brand small {
+  font-size: 13px;
+}
+
+main {
+  max-width: 850px;
+  margin: auto;
+  padding: 20px 16px 125px;
+}
+
+.page { display: none; }
+.page.active { display: block; }
+
+h1, h2, h3 { margin-top: 0; }
+
+h2 {
+  font-size: 27px;
+  color: #933e49;
+}
+
+.hero {
+  background: linear-gradient(135deg, #f8d9d5, #fff0da);
+  border-radius: 28px;
+  padding: 25px;
+  margin-bottom: 22px;
+}
+
+.welcome {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.big-emoji { font-size: 64px; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+}
+
+.tile {
+  padding: 24px 8px;
+  min-height: 140px;
+  color: var(--text);
+  font-weight: bold;
+  font-size: 21px;
+  box-shadow: 0 4px 10px #895d4512;
+  border: 2px solid #fff9;
+}
+
+.tile span {
+  display: block;
+  font-size: 43px;
+  margin-bottom: 8px;
+}
+
+.tile:nth-child(1) { background: #f7d6d8; }
+.tile:nth-child(2) { background: #f9e5c5; }
+.tile:nth-child(3) { background: #e5ebd5; }
+.tile:nth-child(4) { background: #f8ddd2; }
+.tile:nth-child(5) { background: #dfe9f3; }
+.tile:nth-child(6) { background: #eae0f3; }
+
+.card {
+  background: var(--white);
+  border: 1px solid #edd9ce;
+  border-radius: 23px;
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 12px #79503a0a;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.avatar {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #f9e1d8;
+  font-size: 49px;
+  flex-shrink: 0;
+}
+
+.info { flex: 1; min-width: 0; }
+
+.info h3 {
+  margin-bottom: 6px;
+}
+
+.info p {
+  margin: 7px 0;
+  line-height: 1.6;
+}
+
+.muted {
+  color: #816b65;
+  font-size: 16px;
+}
+
+.tag {
+  display: inline-block;
+  background: #f7e1dd;
+  padding: 5px 12px;
+  border-radius: 20px;
+  margin: 4px 2px;
+  font-size: 16px;
+}
+
+.full { width: 100%; }
+
+.notice {
+  font-size: 15px;
+  background: #f6ead5;
+  padding: 12px;
+  border-radius: 13px;
+  line-height: 1.6;
+}
+
+nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: space-around;
+  background: #fffaf5;
+  padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
+  border-top: 1px solid #ecd5cb;
+  z-index: 20;
+}
+
+nav button {
+  background: transparent;
+  color: #765b52;
+  padding: 4px;
+  font-size: 14px;
+  min-width: 48px;
+}
+
+nav button span {
+  display: block;
+  font-size: 26px;
+}
+
+nav button.selected {
+  color: #ae4354;
+  font-weight: bold;
+}
+
+input, textarea {
+  width: 100%;
+  padding: 14px;
+  border-radius: 15px;
+  border: 1px solid #d8bcb4;
+  background: white;
+  color: var(--text);
+}
+
+textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.bubble {
+  background: #f4e8dd;
+  padding: 14px;
+  border-radius: 20px 20px 20px 5px;
+  margin: 12px 35px 12px 0;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.bubble.mine {
+  background: #f5d0d2;
+  margin: 12px 0 12px 35px;
+  border-radius: 20px 20px 5px 20px;
+}
+
+.chat-input {
+  display: flex;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.chat-input input { min-width: 0; }
+
+.post-picture {
+  background: #f6e4d4;
+  text-align: center;
+  font-size: 80px;
+  padding: 24px;
+  border-radius: 18px;
+  margin: 15px 0;
+}
+
+.profile { text-align: center; }
+
+.profile .avatar {
+  margin: 15px auto;
+  width: 120px;
+  height: 120px;
+  font-size: 80px;
+}
+
+#login {
+  min-height: 100dvh;
+  padding: 35px 25px;
+  text-align: center;
+  background: linear-gradient(#f8d8d5, #fff5e9);
+}
+
+#login h1 {
+  font-size: 64px;
+  color: #a74955;
+  margin: 15px 0 0;
+}
+
+#login .illustration {
+  font-size: 105px;
+  margin: 35px 0;
+}
+
+#login button {
+  display: block;
+  width: 100%;
+  max-width: 400px;
+  margin: 15px auto;
+  font-size: 22px;
+}
+
+#app { display: none; }
+
+#toast {
+  display: none;
+  position: fixed;
+  bottom: 105px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #68413e;
+  color: white;
+  padding: 16px 22px;
+  border-radius: 20px;
+  z-index: 100;
+  width: max-content;
+  max-width: 90%;
+}
+
+@media (min-width: 700px) {
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .tile { min-height: 180px; }
+}
+</style>
+</head>
+
+<body>
+
+<section id="login">
+  <div style="font-size:45px">🌸</div>
+  <h1>暖伴 ♡</h1>
+  <h2>Warm Mate</h2>
+  <p>銀髮社交陪伴平台</p>
+
+  <div class="illustration">👴🏻🩷👵🏻</div>
+
+  <h3>認識新朋友・分享生活</h3>
+  <p>一起度過每個溫暖的日子</p>
+
+  <button class="primary" onclick="enterApp()">
+    進入暖伴
+  </button>
+
+  <button class="secondary" onclick="enterApp()">
+    體驗展示版
+  </button>
+
+  <p class="muted">🌷 目前為展示版本，非正式會員登入</p>
+</section>
+
+<div id="app">
+
+<header>
+  <div class="brand">🌸 暖伴 <small>Warm Mate</small></div>
+  <button class="secondary" onclick="notify('目前沒有新通知')"
+    aria-label="通知">🔔</button>
+</header>
+
+<main>
+
+<section id="home" class="page active">
+
+  <div class="hero">
+    <div class="welcome">
+      <div class="big-emoji">👵🏻</div>
+      <div>
+        <h2>您好，朋友！</h2>
+        <p>今天也來認識新朋友吧 ♡</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <button class="tile" onclick="showPage('friends')">
+      <span>🤝</span>認識新朋友
+    </button>
+    <button class="tile" onclick="showPage('chat')">
+      <span>💬</span>我的聊天
+    </button>
+    <button class="tile" onclick="showPage('clubs')">
+      <span>🎨</span>興趣社團
+    </button>
+    <button class="tile" onclick="showPage('events')">
+      <span>📅</span>相約活動
+    </button>
+    <button class="tile" onclick="showPage('feed')">
+      <span>📷</span>生活分享
+    </button>
+    <button class="tile" onclick="showPage('profile')">
+      <span>👤</span>我的資料
+    </button>
+  </div>
+
+  <div class="card" style="margin-top:22px">
+    <h3>💌 今日暖心問候</h3>
+    <p>每一天都是認識新朋友的好機會。</p>
+    <button class="secondary full"
+      onclick="notify('🌷 祝您今天心情愉快！')">
+      領取今日祝福
+    </button>
+  </div>
+
+</section>
+
+<section id="friends" class="page">
+  <h2>🤝 認識新朋友</h2>
+  <p class="muted">尋找與您有共同興趣的朋友</p>
+
+  <input id="friendSearch"
+    placeholder="搜尋興趣或地區"
+    aria-label="搜尋朋友"
+    oninput="renderFriends()">
+
+  <div id="friendList" style="margin-top:18px"></div>
+</section>
+
+<section id="chat" class="page">
+  <h2>💬 我的聊天</h2>
+
+  <div class="notice">
+    展示聊天室：訊息只會顯示在目前畫面，不會傳送給其他人。
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="row">
+      <div class="avatar">👴🏻</div>
+      <div>
+        <h3>陳伯伯</h3>
+        <span class="muted">示範好友</span>
+      </div>
+    </div>
+
+    <div id="messages" aria-live="polite">
+      <div class="bubble">
+        您好！很高興認識您 😊
+      </div>
+      <div class="bubble">
+        您平常喜歡唱歌還是畫畫呢？
+      </div>
+    </div>
+
+    <form class="chat-input" onsubmit="sendMessage(event)">
+      <input id="messageInput" placeholder="輸入訊息"
+        aria-label="聊天訊息" maxlength="500">
+      <button class="primary">傳送</button>
+    </form>
+  </div>
+</section>
+
+<section id="clubs" class="page">
+  <h2>🎨 興趣社團</h2>
+  <p class="muted">找到和您有共同興趣的朋友</p>
+  <div id="clubList"></div>
+  <div id="clubRoom"></div>
+</section>
+
+<section id="events" class="page">
+  <h2>📅 相約活動</h2>
+  <p class="muted">和新朋友一起度過美好時光</p>
+  <div class="notice">活動皆為虛構展示資料。</div>
+  <div id="eventList" style="margin-top:15px"></div>
+</section>
+
+<section id="feed" class="page">
+  <h2>📷 生活分享</h2>
+
+  <div class="card">
+    <h3>今天有什麼開心的事？</h3>
+    <textarea id="postInput" maxlength="500"
+      placeholder="分享您的生活點滴..."
+      aria-label="生活貼文"></textarea>
+
+    <button class="primary full" style="margin-top:10px"
+      onclick="publishPost()">＋ 發表貼文</button>
+  </div>
+
+  <div id="postList"></div>
+</section>
+
+<section id="profile" class="page">
+  <h2>👤 我的資料</h2>
+
+  <div class="card profile">
+    <div class="avatar">👵🏻</div>
+    <h2 id="profileName">暖伴朋友</h2>
+    <p class="muted">展示會員</p>
+
+    <div id="profileInterests">
+      <span class="tag">🎨 畫畫</span>
+      <span class="tag">🎤 唱歌</span>
+      <span class="tag">☕ 聊天</span>
+    </div>
+
+    <p id="profileBio">很高興認識大家！</p>
+
+    <button class="secondary full" onclick="editProfile()">
+      ✏️ 編輯個人資料
+    </button>
+  </div>
+
+  <div id="profileEditor" class="card" hidden>
+    <label for="nameInput">我的暱稱</label>
+    <input id="nameInput" maxlength="20"
+      value="暖伴朋友">
+
+    <p><label for="bioInput">自我介紹</label></p>
+    <textarea id="bioInput" maxlength="200">很高興認識大家！</textarea>
+
+    <button class="primary full" onclick="saveProfile()">
+      儲存資料
+    </button>
+  </div>
+
+  <div class="card">
+    <h3>🛡️ 安全交友提醒</h3>
+    <p>不提供銀行帳號、密碼、住址及身分證字號。</p>
+    <p>不匯款給陌生人，初次見面選擇公開場所。</p>
+    <p>遇到可疑情況，請尋求信任的人協助。</p>
+  </div>
+
+  <button class="secondary full" onclick="leaveApp()">
+    返回歡迎頁
+  </button>
+</section>
+
+</main>
+
+<nav aria-label="主要導覽">
+  <button data-page="home" class="selected"
+    onclick="showPage('home')">
+    <span>🏠</span>首頁
+  </button>
+  <button data-page="chat" onclick="showPage('chat')">
+    <span>💬</span>聊天
+  </button>
+  <button data-page="clubs" onclick="showPage('clubs')">
+    <span>🎨</span>社團
+  </button>
+  <button data-page="events" onclick="showPage('events')">
+    <span>📅</span>活動
+  </button>
+  <button data-page="profile" onclick="showPage('profile')">
+    <span>👤</span>我的
+  </button>
+</nav>
+
+</div>
+
+<div id="toast" role="status"></div>
+
+<script>
+
+const $ = id => document.getElementById(id);
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[c]);
+}
+
+let toastTimer;
+
+function notify(text) {
+  $("toast").textContent = text;
+  $("toast").style.display = "block";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    $("toast").style.display = "none";
+  }, 2800);
+}
+
+function enterApp() {
+  $("login").style.display = "none";
+  $("app").style.display = "block";
+  showPage("home");
+}
+
+function leaveApp() {
+  $("app").style.display = "none";
+  $("login").style.display = "block";
+  window.scrollTo(0, 0);
+}
+
+function showPage(id) {
+  document.querySelectorAll(".page").forEach(page => {
+    page.classList.remove("active");
+  });
+
+  $(id).classList.add("active");
+
+  document.querySelectorAll("nav button").forEach(btn => {
+    btn.classList.toggle("selected", btn.dataset.page === id);
+  });
+
+  window.scrollTo(0, 0);
+}
+
+const friends = [
+  {
+    name: "陳伯伯",
+    age: 72,
+    city: "台北市",
+    emoji: "👴🏻",
+    interests: "下棋、唱歌、聊天",
+    added: false
+  },
+  {
+    name: "林阿姨",
+    age: 68,
+    city: "新北市",
+    emoji: "👩🏻‍🦳",
+    interests: "畫畫、唱歌、手作",
+    added: false
+  },
+  {
+    name: "王阿公",
+    age: 76,
+    city: "台北市",
+    emoji: "👨🏻‍🦳",
+    interests: "運動、下棋、散步",
+    added: false
+  },
+  {
+    name: "李阿嬤",
+    age: 70,
+    city: "新北市",
+    emoji: "👵🏻",
+    interests: "畫畫、聊天、唱歌",
+    added: false
+  }
+];
+
+function renderFriends() {
+  const query = $("friendSearch").value.trim();
+
+  $("friendList").innerHTML = friends.map((f, i) => {
+    if (!(f.name + f.city + f.interests).includes(query)) {
+      return "";
+    }
+
+    return `
+      <div class="card row">
+        <div class="avatar">${f.emoji}</div>
+        <div class="info">
+          <h3>${f.name} · ${f.age}歲</h3>
+          <p>📍 ${f.city}</p>
+          <p>♡ ${f.interests}</p>
+          <button class="${f.added ? "secondary" : "primary"}"
+            onclick="addFriend(${i})">
+            ${f.added ? "✓ 已送出示範邀請" : "＋ 加好友"}
+          </button>
+        </div>
+      </div>`;
+  }).join("") || "<p>沒有符合條件的朋友</p>";
+}
+
+function addFriend(i) {
+  friends[i].added = !friends[i].added;
+  renderFriends();
+  notify(friends[i].added ?
+    "已送出示範好友邀請 ♡" : "已取消示範邀請");
+}
+
+const clubs = [
+  {
+    emoji: "🎨",
+    name: "繪畫社",
+    desc: "一起畫畫、欣賞作品",
+    joined: false
+  },
+  {
+    emoji: "🎤",
+    name: "歡唱社",
+    desc: "分享好歌、認識歌友",
+    joined: false
+  },
+  {
+    emoji: "💪",
+    name: "活力運動社",
+    desc: "分享運動心得、尋找運動同伴",
+    joined: false
+  },
+  {
+    emoji: "♟️",
+    name: "棋藝社",
+    desc: "認識棋友、一起動動腦",
+    joined: false
+  },
+  {
+    emoji: "☕",
+    name: "聊天社",
+    desc: "輕鬆聊天、分享生活",
+    joined: false
+  }
+];
+
+function renderClubs() {
+  $("clubList").innerHTML = clubs.map((c, i) => `
+    <div class="card row">
+      <div class="avatar">${c.emoji}</div>
+      <div class="info">
+        <h3>${c.name}</h3>
+        <p>${c.desc}</p>
+        <button class="${c.joined ? "secondary" : "primary"}"
+          onclick="openClub(${i})">
+          ${c.joined ? "進入社團" : "加入社團"}
+        </button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function openClub(i) {
+  clubs[i].joined = true;
+  renderClubs();
+
+  $("clubRoom").innerHTML = `
+    <div class="card">
+      <h2>${clubs[i].emoji} ${clubs[i].name}</h2>
+      <p>歡迎加入！一起分享生活與興趣。</p>
+      <p class="muted">社團互動展示</p>
+      <textarea id="clubMessage" maxlength="300"
+        placeholder="和社團朋友打聲招呼"
+        aria-label="社團留言"></textarea>
+      <button class="primary full" onclick="sendClubMessage()">
+        發表留言
+      </button>
+      <div id="clubMessages"></div>
+    </div>`;
+
+  $("clubRoom").scrollIntoView({behavior:"smooth"});
+}
+
+function sendClubMessage() {
+  const value = $("clubMessage").value.trim();
+  if (!value) return notify("請先輸入留言");
+
+  const message = document.createElement("p");
+  message.className = "bubble mine";
+  message.textContent = value;
+  $("clubMessages").appendChild(message);
+  $("clubMessage").value = "";
+  notify("展示留言已新增");
+}
+
+const events = [
+  {
+    emoji: "☕",
+    name: "午後茶聚",
+    date: "12月18日 下午2點",
+    place: "台北市・公共活動空間",
+    joined: false
+  },
+  {
+    emoji: "🌳",
+    name: "一起去散步",
+    date: "12月20日 上午9點",
+    place: "台北市・公園",
+    joined: false
+  },
+  {
+    emoji: "🎤",
+    name: "唱歌同樂會",
+    date: "12月25日 下午3點",
+    place: "新北市・社區活動中心",
+    joined: false
+  }
+];
+
+function renderEvents() {
+  $("eventList").innerHTML = events.map((e, i) => `
+    <div class="card row">
+      <div class="avatar">${e.emoji}</div>
+      <div class="info">
+        <h3>${e.name}</h3>
+        <p>📅 ${e.date}</p>
+        <p>📍 ${e.place}</p>
+        <button class="${e.joined ? "secondary" : "primary"}"
+          onclick="joinEvent(${i})">
+          ${e.joined ? "✓ 已參加・取消" : "我要參加"}
+        </button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function joinEvent(i) {
+  events[i].joined = !events[i].joined;
+  renderEvents();
+  notify(events[i].joined ?
+    "展示活動已加入 ♡" : "已取消參加");
+}
+
+function sendMessage(event) {
+  event.preventDefault();
+
+  const value = $("messageInput").value.trim();
+
+  if (!value) return;
+
+  const bubble = document.createElement("div");
+  bubble.className = "bubble mine";
+  bubble.textContent = value;
+
+  $("messages").appendChild(bubble);
+  $("messageInput").value = "";
+}
+
+const posts = [
+  {
+    name: "林阿姨",
+    emoji: "👩🏻‍🦳",
+    text: "今天畫了一幅漂亮的花朵，好開心！",
+    picture: "🌷🎨",
+    likes: 12,
+    liked: false
+  },
+  {
+    name: "陳伯伯",
+    emoji: "👴🏻",
+    text: "下午和朋友一起下棋，度過了很愉快的一天。",
+    picture: "♟️☕",
+    likes: 8,
+    liked: false
+  }
+];
+
+function renderPosts() {
+  $("postList").innerHTML = posts.map((p, i) => `
+    <article class="card">
+      <div class="row">
+        <div class="avatar">${p.emoji}</div>
+        <div>
+          <h3>${escapeHtml(p.name)}</h3>
+          <span class="muted">生活分享・展示</span>
+        </div>
+      </div>
+
+      <p style="overflow-wrap:anywhere;white-space:pre-wrap">${escapeHtml(p.text)}</p>
+
+      ${p.picture ? `<div class="post-picture">${p.picture}</div>` : ""}
+
+      <button class="secondary" onclick="likePost(${i})"
+        aria-pressed="${p.liked}">
+        ${p.liked ? "❤️" : "♡"} ${p.likes} 個喜歡
+      </button>
+    </article>
+  `).join("");
+}
+
+function likePost(i) {
+  const p = posts[i];
+  p.liked = !p.liked;
+  p.likes += p.liked ? 1 : -1;
+  renderPosts();
+}
+
+function publishPost() {
+  const value = $("postInput").value.trim();
+
+  if (!value) return notify("請先輸入分享內容");
+
+  posts.unshift({
+    name: $("profileName").textContent,
+    emoji: "👵🏻",
+    text: value,
+    picture: "",
+    likes: 0,
+    liked: false
+  });
+
+  $("postInput").value = "";
+  renderPosts();
+  notify("展示貼文已新增 ♡");
+}
+
+function editProfile() {
+  $("profileEditor").hidden = !$("profileEditor").hidden;
+}
+
+function saveProfile() {
+  const name = $("nameInput").value.trim();
+
+  if (!name) return notify("請輸入暱稱");
+
+  $("profileName").textContent = name;
+  $("profileBio").textContent = $("bioInput").value.trim();
+  $("profileEditor").hidden = true;
+
+  notify("展示資料已更新");
+}
+
+renderFriends();
+renderClubs();
+renderEvents();
+renderPosts();
+
+</script>
+</body>
+</html>
