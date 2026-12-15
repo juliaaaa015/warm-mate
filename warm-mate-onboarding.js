@@ -1,0 +1,921 @@
+
+/* 暖伴 2.0.4｜暖暖陪您註冊 */
+(() => {
+  "use strict";
+
+  const $ = id => document.getElementById(id);
+  const login = $("login");
+
+  if (!login) return;
+
+  const demoEnter = window.enterApp;
+
+  let step = 0;
+  let typingTimer;
+  let photoTask = 0;
+
+  const profile = {
+    name: "",
+    photo: "",
+    gender: "",
+    calendar: "roc",
+    year: "",
+    month: "",
+    day: ""
+  };
+
+  const style = document.createElement("style");
+
+  style.textContent = `
+    #wm-onboarding {
+      max-width: 460px;
+      margin: 20px auto;
+      padding: 24px 20px;
+      background: #fffdf9;
+      border: 1px solid #edd5cb;
+      border-radius: 32px;
+      box-shadow: 0 6px 24px #80504015;
+      text-align: center;
+    }
+
+    #wm-onboarding h2 {
+      color: #a74955;
+      font-size: 27px;
+      margin: 16px 0;
+    }
+
+    .wmo-bear {
+      font-size: 68px;
+      animation: wmo-float 3s ease-in-out infinite;
+    }
+
+    @keyframes wmo-float {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-6px);
+      }
+    }
+
+    #wmo-guide {
+      background: #e2f1ff;
+      color: #234765;
+      border: 1px solid #b5dfff;
+      border-radius: 28px;
+      padding: 16px;
+      font-weight: bold;
+      line-height: 1.7;
+      min-height: 95px;
+      box-shadow: 0 0 12px #b5dfff66;
+    }
+
+    #wmo-voice {
+      background: #edf6ff;
+      color: #245985;
+      font-size: 16px !important;
+      width: auto !important;
+      padding: 10px 20px;
+    }
+
+    #wmo-content {
+      margin: 22px 0;
+    }
+
+    #wm-onboarding button {
+      font-size: 19px;
+      min-height: 52px;
+    }
+
+    #wm-onboarding input,
+    #wm-onboarding select {
+      width: 100%;
+      padding: 15px;
+      font-size: 20px;
+      border: 1px solid #dfc4bb;
+      border-radius: 18px;
+      background: #fffaf5;
+      color: #533b36;
+    }
+
+    .wmo-progress {
+      display: flex;
+      gap: 7px;
+      margin: 16px 0;
+    }
+
+    .wmo-progress span {
+      flex: 1;
+      height: 8px;
+      border-radius: 10px;
+      background: #f3e2db;
+    }
+
+    .wmo-progress span.done {
+      background: #bb6775;
+    }
+
+    .wmo-photo {
+      width: 145px;
+      height: 145px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #f7e1da;
+      margin: 18px auto;
+      display: grid;
+      place-items: center;
+      font-size: 80px;
+      border: 4px solid white;
+      box-shadow: 0 0 0 2px #e5b9b0;
+    }
+
+    .wmo-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .wmo-choice {
+      width: 100%;
+      background: #f8e5df;
+      color: #69443e;
+      border: 2px solid transparent;
+    }
+
+    .wmo-choice.selected {
+      background: #f1c9cf;
+      border-color: #b95060;
+      font-weight: bold;
+    }
+
+    .wmo-calendar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .wmo-date {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .wmo-date select {
+      min-width: 0;
+      padding: 12px 5px !important;
+      font-size: 17px !important;
+    }
+
+    .wmo-date label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: bold;
+    }
+
+    .wmo-summary {
+      background: #fff2e5;
+      border-radius: 22px;
+      padding: 18px;
+      text-align: left;
+      line-height: 2;
+      overflow-wrap: anywhere;
+    }
+
+    #wmo-error {
+      color: #a13d49;
+      font-weight: bold;
+      line-height: 1.5;
+    }
+
+    #wmo-next:disabled {
+      opacity: .6;
+    }
+
+    #wm-onboarding [hidden] {
+      display: none !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .wmo-bear {
+        animation: none;
+      }
+    }
+  `;
+
+  document.head.appendChild(style);
+
+  login.querySelectorAll("button")
+    .forEach(button => {
+      button.style.display = "none";
+    });
+
+  const panel = document.createElement("section");
+
+  panel.id = "wm-onboarding";
+
+  panel.innerHTML = `
+    <div class="wmo-bear">🧸</div>
+
+    <h2 id="wmo-title"></h2>
+
+    <div id="wmo-progress"
+      class="wmo-progress"></div>
+
+    <div id="wmo-guide"></div>
+
+    <button id="wmo-voice" type="button">
+      🔊 聽暖暖說話
+    </button>
+
+    <div id="wmo-content"></div>
+
+    <p id="wmo-error" role="status"></p>
+
+    <button id="wmo-next"
+      class="primary" type="button">
+      下一步 ♡
+    </button>
+
+    <button id="wmo-back"
+      class="secondary" type="button">
+      ‹ 返回
+    </button>
+
+    <button id="wmo-demo"
+      class="secondary" type="button">
+      👵🏻 體驗展示版
+    </button>
+
+    <p class="muted">
+      🌷 目前為註冊介面測試版，
+      請使用虛構資料。
+    </p>
+  `;
+
+  login.appendChild(panel);
+
+  const content = $("wmo-content");
+
+  const lessons = [
+    {
+      title: "歡迎來到暖伴",
+      text: "您好呀！我是暖暖。讓我們一起建立您的個人資料吧！"
+    },
+    {
+      title: "您的姓名",
+      text: "請告訴暖暖，該怎麼稱呼您呢？"
+    },
+    {
+      title: "您的照片",
+      text: "選一張您喜歡的照片吧！也可以使用可愛的預設頭像。"
+    },
+    {
+      title: "您的性別",
+      text: "請點選適合您的選項，也可以選擇不公開。"
+    },
+    {
+      title: "您的出生年月日",
+      text: "請選擇您的出生年份、月份和日期。"
+    },
+    {
+      title: "確認個人資料",
+      text: "看看資料是否正確，有需要都可以返回修改喔！"
+    },
+    {
+      title: "暖暖歡迎您",
+      text: "太棒了！您已經完成註冊畫面的體驗。"
+    }
+  ];
+
+  function speak() {
+    if (!("speechSynthesis" in window)) {
+      return;
+    }
+
+    speechSynthesis.cancel();
+
+    const voice = new SpeechSynthesisUtterance(
+      lessons[step].text
+    );
+
+    voice.lang = "zh-TW";
+    voice.rate = 0.85;
+
+    speechSynthesis.speak(voice);
+  }
+
+  function typeGuide(text) {
+    clearInterval(typingTimer);
+
+    const box = $("wmo-guide");
+
+    if (
+      window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches
+    ) {
+      box.textContent = text;
+      return;
+    }
+
+    box.textContent = "";
+
+    const letters = Array.from(text);
+    let index = 0;
+
+    typingTimer = setInterval(() => {
+      if (index >= letters.length) {
+        clearInterval(typingTimer);
+        return;
+      }
+
+      box.textContent += letters[index++];
+    }, 75);
+  }
+
+  function button(text, action, className) {
+    const el = document.createElement("button");
+
+    el.type = "button";
+    el.textContent = text;
+    el.className = className || "secondary";
+    el.onclick = action;
+
+    return el;
+  }
+
+  function error(text) {
+    $("wmo-error").textContent = text || "";
+  }
+
+  function showPhoto(parent) {
+    const box = document.createElement("div");
+
+    box.className = "wmo-photo";
+
+    if (profile.photo) {
+      const img = document.createElement("img");
+      img.src = profile.photo;
+      img.alt = "個人照片預覽";
+
+      box.appendChild(img);
+    } else {
+      box.textContent = "🧸";
+    }
+
+    parent.appendChild(box);
+  }
+
+  // 照片壓縮與格式轉換
+
+  function compressPhoto(file) {
+    return new Promise((resolve, reject) => {
+      if (!file || file.size > 30 * 1024 * 1024) {
+        reject(new Error("照片太大"));
+        return;
+      }
+
+      const objectURL = URL.createObjectURL(file);
+      const image = new Image();
+
+      image.onload = () => {
+        try {
+          const scale = Math.min(
+            1,
+            640 / Math.max(
+              image.width,
+              image.height
+            )
+          );
+
+          const canvas =
+            document.createElement("canvas");
+
+          canvas.width = Math.max(
+            1, Math.round(image.width * scale)
+          );
+
+          canvas.height = Math.max(
+            1, Math.round(image.height * scale)
+          );
+
+          const ctx = canvas.getContext("2d");
+
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(
+            0, 0, canvas.width, canvas.height
+          );
+
+          ctx.drawImage(
+            image,
+            0, 0,
+            canvas.width,
+            canvas.height
+          );
+
+          resolve(
+            canvas.toDataURL("image/jpeg", 0.82)
+          );
+
+        } catch (e) {
+          reject(e);
+
+        } finally {
+          URL.revokeObjectURL(objectURL);
+        }
+      };
+
+      image.onerror = () => {
+        URL.revokeObjectURL(objectURL);
+
+        reject(
+          new Error("無法讀取此照片")
+        );
+      };
+
+      image.src = objectURL;
+    });
+  }
+
+  function photoPicker(camera) {
+    const input = document.createElement("input");
+
+    input.type = "file";
+    input.accept = "image/*";
+    input.hidden = true;
+
+    if (camera) {
+      input.setAttribute("capture", "user");
+    }
+
+    input.onchange = async () => {
+      const file = input.files[0];
+
+      if (!file) return;
+
+      const task = ++photoTask;
+
+      $("wmo-next").disabled = true;
+
+      error("暖暖正在處理照片…");
+
+      try {
+        const photo = await compressPhoto(file);
+
+        if (task !== photoTask || step !== 2) {
+          return;
+        }
+
+        profile.photo = photo;
+        render();
+
+      } catch {
+        if (task === photoTask && step === 2) {
+          error(
+            "無法讀取照片，請換一張試試。"
+          );
+        }
+
+      } finally {
+        if (task === photoTask) {
+          $("wmo-next").disabled = false;
+        }
+      }
+    };
+
+    content.appendChild(input);
+
+    input.click();
+  }
+
+  function addOption(select, value, label) {
+    const option = document.createElement("option");
+
+    option.value = value;
+    option.textContent = label;
+
+    select.appendChild(option);
+  }
+
+  function dateSelect(label, id) {
+    const wrap = document.createElement("div");
+    const title = document.createElement("label");
+
+    title.textContent = label;
+    title.htmlFor = id;
+
+    const select = document.createElement("select");
+
+    select.id = id;
+
+    addOption(select, "", label);
+
+    wrap.append(title, select);
+
+    return { wrap, select };
+  }
+
+  function birthDate() {
+    if (
+      !profile.year ||
+      !profile.month ||
+      !profile.day
+    ) return "";
+
+    return [
+      profile.year,
+      String(profile.month).padStart(2, "0"),
+      String(profile.day).padStart(2, "0")
+    ].join("-");
+  }
+
+  function validBirthDate() {
+    if (!birthDate()) return false;
+
+    const now = new Date();
+
+    const date = new Date(
+      Number(profile.year),
+      Number(profile.month) - 1,
+      Number(profile.day)
+    );
+
+    return date <= now &&
+      Number(profile.year) >= 1900;
+  }
+
+  function clearProfile() {
+    photoTask++;
+
+    profile.name = "";
+    profile.photo = "";
+    profile.gender = "";
+    profile.calendar = "roc";
+    profile.year = "";
+    profile.month = "";
+    profile.day = "";
+  }
+
+  function render() {
+    error("");
+
+    if ("speechSynthesis" in window) {
+      speechSynthesis.cancel();
+    }
+
+    $("wmo-title").textContent =
+      lessons[step].title;
+
+    typeGuide(lessons[step].text);
+
+    const progress = $("wmo-progress");
+
+    progress.replaceChildren();
+
+    for (let i = 1; i <= 4; i++) {
+      const bar = document.createElement("span");
+
+      if (step >= i) {
+        bar.className = "done";
+      }
+
+      progress.appendChild(bar);
+    }
+
+    content.replaceChildren();
+
+    $("wmo-back").hidden = step === 0;
+
+    $("wmo-next").disabled = false;
+
+    $("wmo-next").textContent =
+      step === 0 ? "🌷 第一次使用" :
+      step === 5 ? "確認完成 ♡" :
+      step === 6 ? "返回歡迎頁" :
+      "下一步 ♡";
+
+    if (step === 0) {
+      content.appendChild(
+        button("我已經是會員", () => {
+          error(
+            "正式免密碼登入尚未開放，請由工作人員協助。"
+          );
+        })
+      );
+    }
+
+    // ① 姓名
+
+    if (step === 1) {
+      const input = document.createElement("input");
+
+      input.id = "wmo-name";
+      input.placeholder = "請輸入姓名或暱稱";
+      input.setAttribute("aria-label", "姓名");
+      input.maxLength = 30;
+      input.value = profile.name;
+
+      input.oninput = () => {
+        profile.name = input.value;
+      };
+
+      content.appendChild(input);
+    }
+
+    // ② 個人照片
+
+    if (step === 2) {
+      showPhoto(content);
+
+      content.append(
+        button("📷 現在拍照", () => {
+          photoPicker(true);
+        }),
+
+        button("🖼️ 從相簿選取", () => {
+          photoPicker(false);
+        }),
+
+        button("🧸 使用預設頭像", () => {
+          photoTask++;
+          profile.photo = "";
+          render();
+        })
+      );
+    }
+
+    // ③ 性別
+
+    if (step === 3) {
+      const choices = [
+        ["male", "👴🏻 男性"],
+        ["female", "👵🏻 女性"],
+        ["other", "其他"],
+        ["undisclosed", "不公開"]
+      ];
+
+      choices.forEach(([value, label]) => {
+        const el = button(
+          label,
+          () => {
+            profile.gender = value;
+            render();
+          },
+          "wmo-choice"
+        );
+
+        if (profile.gender === value) {
+          el.classList.add("selected");
+        }
+
+        el.setAttribute(
+          "aria-pressed",
+          String(profile.gender === value)
+        );
+
+        content.appendChild(el);
+      });
+    }
+
+    // ④ 出生年月日
+
+    if (step === 4) {
+      const calendar =
+        document.createElement("div");
+
+      calendar.className = "wmo-calendar";
+
+      [
+        ["roc", "民國"],
+        ["ad", "西元"]
+      ].forEach(([value, label]) => {
+        const el = button(label, () => {
+          profile.calendar = value;
+          render();
+        }, "wmo-choice");
+
+        if (profile.calendar === value) {
+          el.classList.add("selected");
+        }
+
+        el.setAttribute(
+          "aria-pressed",
+          String(profile.calendar === value)
+        );
+
+        calendar.appendChild(el);
+      });
+
+      const row = document.createElement("div");
+
+      row.className = "wmo-date";
+
+      const year = dateSelect("年份", "wmo-year");
+      const month = dateSelect("月份", "wmo-month");
+      const day = dateSelect("日期", "wmo-day");
+
+      const currentYear = new Date().getFullYear();
+
+      const earliest =
+        profile.calendar === "roc" ? 1912 : 1900;
+
+      for (let y = currentYear; y >= earliest; y--) {
+        addOption(
+          year.select,
+          y,
+          profile.calendar === "roc"
+            ? (y - 1911) + "年"
+            : y + "年"
+        );
+      }
+
+      for (let m = 1; m <= 12; m++) {
+        addOption(month.select, m, m + "月");
+      }
+
+      function updateDays() {
+        day.select.replaceChildren();
+
+        addOption(day.select, "", "日期");
+
+        const count =
+          profile.year && profile.month
+            ? new Date(
+                Number(profile.year),
+                Number(profile.month),
+                0
+              ).getDate()
+            : 31;
+
+        for (let d = 1; d <= count; d++) {
+          addOption(day.select, d, d + "日");
+        }
+
+        if (Number(profile.day) > count) {
+          profile.day = "";
+        }
+
+        day.select.value = profile.day;
+      }
+
+      year.select.value = profile.year;
+      month.select.value = profile.month;
+
+      year.select.onchange = () => {
+        profile.year = year.select.value;
+        updateDays();
+      };
+
+      month.select.onchange = () => {
+        profile.month = month.select.value;
+        updateDays();
+      };
+
+      day.select.onchange = () => {
+        profile.day = day.select.value;
+      };
+
+      updateDays();
+
+      row.append(
+        year.wrap,
+        month.wrap,
+        day.wrap
+      );
+
+      content.append(calendar, row);
+    }
+
+    // ⑤ 資料確認
+
+    if (step === 5) {
+      showPhoto(content);
+
+      const summary =
+        document.createElement("div");
+
+      summary.className = "wmo-summary";
+
+      const genders = {
+        male: "男性",
+        female: "女性",
+        other: "其他",
+        undisclosed: "不公開"
+      };
+
+      const values = [
+        ["姓名", profile.name],
+        ["性別", genders[profile.gender]],
+        ["生日", birthDate().replace(/-/g, "/")]
+      ];
+
+      values.forEach(([label, value]) => {
+        const row = document.createElement("div");
+        row.textContent = label + "：" + value;
+
+        summary.appendChild(row);
+      });
+
+      const notice = document.createElement("p");
+
+      notice.className = "notice";
+
+      notice.textContent =
+        "🔒 目前僅為介面體驗，資料不會上傳或永久保存。";
+
+      content.append(summary, notice);
+    }
+
+    // ⑥ 完成體驗
+
+    if (step === 6) {
+      const greeting = document.createElement("h3");
+
+      greeting.textContent = "🎉 體驗完成！";
+
+      const notice = document.createElement("p");
+
+      notice.textContent =
+        "正式會員登入功能尚未開放，本次沒有建立會員帳號。";
+
+      content.append(greeting, notice);
+    }
+  }
+
+  $("wmo-next").onclick = () => {
+    error("");
+
+    if (step === 1 && !profile.name.trim()) {
+      error("請先輸入您的姓名。");
+      return;
+    }
+
+    if (step === 3 && !profile.gender) {
+      error("請選擇一個選項。");
+      return;
+    }
+
+    if (step === 4 && !validBirthDate()) {
+      error("請選擇正確的出生年月日。");
+      return;
+    }
+
+    if (step === 5) {
+      clearProfile();
+    }
+
+    if (step === 6) {
+      clearProfile();
+      step = 0;
+
+    } else {
+      step++;
+    }
+
+    render();
+    speak();
+
+    panel.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  };
+
+  $("wmo-back").onclick = () => {
+    photoTask++;
+
+    step = step === 6
+      ? 0
+      : Math.max(0, step - 1);
+
+    render();
+    speak();
+  };
+
+  $("wmo-voice").onclick = speak;
+
+  $("wmo-demo").onclick = () => {
+    clearInterval(typingTimer);
+
+    if ("speechSynthesis" in window) {
+      speechSynthesis.cancel();
+    }
+
+    clearProfile();
+    step = 0;
+    render();
+    clearInterval(typingTimer);
+
+    $("wmo-guide").textContent =
+      lessons[0].text;
+
+    demoEnter();
+  };
+
+  render();
+
+  console.log(
+    "暖伴 2.0.4 銀髮註冊介面已載入"
+  );
+
+})();
