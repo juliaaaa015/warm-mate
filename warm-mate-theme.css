@@ -1,0 +1,173 @@
+
+/* 暖伴 2.0.7｜粉漾暖心動態背景 */
+
+body,
+#login {
+  background:
+    linear-gradient(
+      135deg,
+      #fff4f7,
+      #fff9f1,
+      #fce5ed
+    ) !important;
+}
+
+/* 緩慢漂浮的粉色點點 */
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: -40px;
+  pointer-events: none;
+  z-index: 0;
+
+  background-image:
+    radial-gradient(
+      circle,
+      #d98da8 1.3px,
+      transparent 1.8px
+    );
+
+  background-size: 27px 27px;
+  opacity: .32;
+
+  animation:
+    warmDots 28s linear infinite;
+}
+
+@keyframes warmDots {
+  from {
+    background-position: 0 0;
+  }
+
+  to {
+    background-position: 27px -54px;
+  }
+}
+
+/* 淡淡的漂浮愛心 */
+
+body::after {
+  content: "♡";
+  position: fixed;
+  right: 4%;
+  top: 15%;
+  font-size: 125px;
+  color: #e8a6bd;
+  opacity: .18;
+  pointer-events: none;
+
+  animation:
+    warmHeart 9s ease-in-out infinite;
+}
+
+@keyframes warmHeart {
+  0%, 100% {
+    transform: translateY(0) rotate(-12deg);
+  }
+
+  50% {
+    transform: translateY(-18px) rotate(4deg);
+  }
+}
+
+#login,
+#app {
+  position: relative;
+  background: transparent !important;
+}
+
+/* 粉色蝴蝶結與珍珠邊框 */
+
+#wm-onboarding {
+  position: relative;
+  background: #fffdf9f5 !important;
+  border: 2px solid #f0b8ca !important;
+  border-radius: 34px !important;
+  margin-top: 35px !important;
+
+  box-shadow:
+    0 8px 30px #c67b9820,
+    inset 0 0 0 6px #fff9fa !important;
+}
+
+#wm-onboarding::before {
+  content: "🎀";
+  position: absolute;
+  top: -27px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 38px;
+  pointer-events: none;
+}
+
+#wm-onboarding::after {
+  content: "♡　🌷　♡";
+  display: block;
+  color: #c9829c;
+  font-size: 22px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 2px dotted #edb8ca;
+}
+
+/* 會員卡片 */
+
+.card,
+.hero,
+.wm6-home-banner {
+  border-radius: 28px !important;
+  box-shadow: 0 5px 18px #b9758c14;
+}
+
+/* 馬卡龍色功能按鈕 */
+
+.tile,
+.wm6-tile {
+  border: 3px solid #ffffff !important;
+  transition:
+    transform .25s,
+    box-shadow .25s;
+}
+
+.tile:active,
+.wm6-tile:active {
+  transform: scale(.97);
+}
+
+.primary {
+  background: linear-gradient(
+    135deg,
+    #c66d8b,
+    #aa4867
+  ) !important;
+  color: white !important;
+}
+
+.secondary {
+  background: #f8dce6 !important;
+  color: #784257 !important;
+}
+
+/* 封面插畫 */
+
+#login .illustration {
+  font-size: 0 !important;
+  width: min(100%, 360px);
+  aspect-ratio: 434 / 345;
+
+  background:
+    url("./warm-mate-cover.png")
+    center / contain no-repeat;
+
+  margin: 20px auto !important;
+}
+
+/* 保護長輩的閱讀舒適度 */
+
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  body::after {
+    animation: none !important;
+  }
+}
