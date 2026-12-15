@@ -1282,3 +1282,164 @@
 
   document.head.appendChild(style);
 })();
+
+/* 暖伴 1.8.4｜霧面暖暖熊 */
+(() => {
+  "use strict";
+
+  const cloud = document.getElementById(
+    "wm18-cloud-bg"
+  );
+
+  if (!cloud) return;
+
+  cloud.style.display = "none";
+
+  const style = document.createElement("style");
+
+  style.textContent = `
+    #wm18-cloud {
+      background: transparent !important;
+      isolation: isolate;
+
+      padding: 24px 24px !important;
+
+      width: min(280px, calc(100% - 40px));
+    }
+
+    /* 霧面熊熊頭輪廓 */
+
+    #wm18-cloud::before {
+      content: "";
+
+      position: absolute;
+      inset: -18px -12px -8px;
+
+      z-index: -1;
+
+      background: rgba(226, 196, 170, .68);
+
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+
+      clip-path: url(#wm184-bear-shape);
+
+      pointer-events: none;
+    }
+
+    /* 暖暖熊頭 */
+
+    #wm18-bear {
+      font-size: 48px !important;
+
+      filter: none !important;
+
+      margin-top: 4px;
+    }
+
+    /* 文字保持最清楚 */
+
+    #wm18-title {
+      background: transparent !important;
+
+      color: #69412F !important;
+
+      font-size: 22px !important;
+
+      font-weight: 900 !important;
+
+      text-shadow: none !important;
+
+      padding: 4px 0 !important;
+    }
+
+    #wm18-text {
+      background: transparent !important;
+
+      color: #51382D !important;
+
+      font-size: 18px !important;
+
+      font-weight: 700 !important;
+
+      line-height: 1.65 !important;
+
+      text-shadow: none !important;
+
+      padding: 4px 0 !important;
+    }
+
+    #wm18-voice {
+      background: transparent !important;
+
+      color: #795440 !important;
+
+      font-weight: bold;
+
+      text-shadow: none !important;
+    }
+
+    #wm18-next {
+      background: rgba(137, 94, 70, .92)
+        !important;
+
+      color: #fffaf2 !important;
+
+      border: none !important;
+
+      box-shadow: none !important;
+
+      border-radius: 30px !important;
+    }
+
+    @media (max-height: 480px) {
+      #wm18-cloud {
+        padding: 12px 22px !important;
+      }
+
+      #wm18-bear {
+        font-size: 32px !important;
+      }
+    }
+  `;
+
+  document.head.appendChild(style);
+
+  /* 熊熊頭：圓耳朵＋圓臉 */
+
+  const svg = document.createElementNS(
+    "http://www.w3.org/2000/svg",
+    "svg"
+  );
+
+  svg.setAttribute("width", "0");
+  svg.setAttribute("height", "0");
+  svg.setAttribute("aria-hidden", "true");
+
+  svg.style.position = "absolute";
+
+  svg.innerHTML = `
+    <defs>
+      <clipPath id="wm184-bear-shape"
+        clipPathUnits="objectBoundingBox">
+
+        <circle cx=".18" cy=".17" r=".16"/>
+        <circle cx=".82" cy=".17" r=".16"/>
+
+        <path d="
+          M .50 .05
+          C .83 .05 1 .28 1 .55
+          C 1 .85 .81 1 .50 1
+          C .19 1 0 .85 0 .55
+          C 0 .28 .17 .05 .50 .05
+          Z
+        "/>
+
+      </clipPath>
+    </defs>
+  `;
+
+  document.body.appendChild(svg);
+
+  console.log("暖伴 1.8.4 霧面暖暖熊已載入");
+})();
