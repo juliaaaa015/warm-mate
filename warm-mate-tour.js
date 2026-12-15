@@ -992,3 +992,490 @@
   );
 
 })();
+
+/* 暖伴 1.7.1｜天空雲朵動態教學 */
+(() => {
+  "use strict";
+
+  const $ = id => document.getElementById(id);
+
+  const tour = $("warm-tour");
+  const card = $("warm-tour-card");
+  const title = $("warm-tour-title");
+  const original = $("warm-tour-text");
+
+  if (!tour || !card || !title || !original) return;
+
+  const style = document.createElement("style");
+
+  style.textContent = `
+    /* 真正半透明的雲朵 */
+
+    #warm-tour-card {
+      background: transparent !important;
+
+      border: none !important;
+
+      border-radius: 0 !important;
+
+      box-shadow: none !important;
+
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+
+      isolation: isolate;
+
+      width: min(270px, calc(100% - 28px))
+        !important;
+
+      max-width: 270px !important;
+
+      padding: 24px 22px !important;
+    }
+
+    #wm171-cloud {
+      position: absolute;
+
+      inset: -8px -10px;
+
+      width: calc(100% + 20px);
+      height: calc(100% + 16px);
+
+      z-index: -1;
+
+      pointer-events: none;
+
+      overflow: visible;
+    }
+
+    #warm-tour-card::before,
+    #warm-tour-card::after {
+      display: none !important;
+      content: none !important;
+    }
+
+    /* 暖暖熊 */
+
+    #warm-tour-bear {
+      font-size: 46px !important;
+
+      animation:
+        wm171-bear 2.8s ease-in-out infinite
+        !important;
+    }
+
+    @keyframes wm171-bear {
+      0%, 100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-5px);
+      }
+    }
+
+    /* 深藍色醒目標題 */
+
+    #warm-tour-title {
+      font-size: 22px !important;
+
+      color: #153e70 !important;
+
+      font-weight: 900 !important;
+
+      text-shadow:
+        0 1px 3px white,
+        0 0 5px white;
+
+      margin: 4px 0 10px !important;
+    }
+
+    #wm17-typed-text {
+      display: none !important;
+    }
+
+    /* 真正逐字出現的文字 */
+
+    #wm171-typing {
+      font-size: 18px;
+
+      font-weight: 700;
+
+      line-height: 1.65;
+
+      color: #163a62;
+
+      text-shadow:
+        0 0 4px #ffffff,
+        0 1px 2px #ffffff;
+
+      margin: 8px 0;
+
+      white-space: pre-wrap;
+
+      overflow-wrap: anywhere;
+    }
+
+    .wm171-cursor::after {
+      content: "│";
+
+      color: #175caa;
+
+      animation:
+        wm171-blink 1.4s ease-in-out infinite;
+    }
+
+    @keyframes wm171-blink {
+      0%, 100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: .25;
+      }
+    }
+
+    #warm-tour-next {
+      background: rgba(48, 100, 153, .9)
+        !important;
+
+      color: white !important;
+
+      border-radius: 30px !important;
+    }
+
+    #warm-tour-voice {
+      color: #174774 !important;
+
+      font-weight: 800 !important;
+
+      text-shadow: 0 0 4px white;
+    }
+
+    /* 停用舊版整張卡片動畫 */
+
+    .wm17-active-tile {
+      animation: none !important;
+    }
+
+    /* 功能名稱獨立放大 */
+
+    .wm171-feature-label {
+      display: inline-block;
+
+      transform-origin: center;
+
+      transition:
+        color .3s,
+        transform .3s;
+    }
+
+    .wm171-focus .wm171-feature-label {
+      color: #a02c50 !important;
+
+      font-weight: 900 !important;
+
+      animation:
+        wm171-pop 2.4s ease-in-out infinite
+        !important;
+    }
+
+    @keyframes wm171-pop {
+      0%, 100% {
+        transform: scale(1.12);
+
+        text-shadow:
+          0 1px 2px white,
+          0 0 8px #fff2b5;
+      }
+
+      50% {
+        transform:
+          translateY(-3px) scale(1.28);
+
+        text-shadow:
+          0 0 5px white,
+          0 0 14px #ffcb63,
+          0 0 22px #ffe39b;
+      }
+    }
+
+    .wm171-focus > span:first-child {
+      animation:
+        wm171-icon 2.4s ease-in-out infinite
+        !important;
+    }
+
+    @keyframes wm171-icon {
+      0%, 100% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform:
+          translateY(-4px) scale(1.15);
+      }
+    }
+
+    /* 金色星光保留 */
+
+    #warm-tour-spotlight {
+      border-color: #e9b746 !important;
+
+      animation:
+        wm171-gold 2.6s ease-in-out infinite
+        !important;
+    }
+
+    @keyframes wm171-gold {
+      0%, 100% {
+        box-shadow:
+          0 0 0 3px #ffe5a4,
+          0 0 10px #ffd478;
+      }
+
+      50% {
+        box-shadow:
+          0 0 0 5px #ffe7aa,
+          0 0 20px #f4c45f,
+          0 0 30px #ffe5a477;
+      }
+    }
+
+    /* 尊重裝置減少動態設定 */
+
+    @media (prefers-reduced-motion: reduce) {
+      #warm-tour-bear,
+      #warm-tour-spotlight,
+      .wm171-focus .wm171-feature-label,
+      .wm171-focus > span:first-child,
+      .wm171-cursor::after {
+        animation: none !important;
+      }
+
+      .wm171-focus .wm171-feature-label {
+        transform: scale(1.15);
+      }
+    }
+  `;
+
+  document.head.appendChild(style);
+
+  /* =====================
+     繪製真正的雲朵輪廓
+     ===================== */
+
+  const cloud = document.createElementNS(
+    "http://www.w3.org/2000/svg",
+    "svg"
+  );
+
+  cloud.id = "wm171-cloud";
+
+  cloud.setAttribute(
+    "viewBox", "0 0 320 300"
+  );
+
+  cloud.setAttribute(
+    "preserveAspectRatio", "none"
+  );
+
+  cloud.setAttribute("aria-hidden", "true");
+
+  cloud.innerHTML = `
+    <path
+      d="
+        M 52 18
+        Q 80 -2 110 15
+        Q 160 -8 200 15
+        Q 255 -1 278 28
+        Q 320 42 306 80
+        Q 330 120 308 150
+        Q 328 190 306 220
+        Q 320 265 278 278
+        Q 250 310 208 284
+        Q 160 308 120 284
+        Q 80 310 48 278
+        Q 0 275 15 230
+        Q -8 195 12 160
+        Q -8 120 12 90
+        Q -3 42 52 18
+        Z
+      "
+      fill="#b8dcff"
+      fill-opacity="0.48"
+      stroke="#83b5df"
+      stroke-width="1.8"
+      stroke-opacity="0.85"
+    />
+  `;
+
+  card.prepend(cloud);
+
+  /* =====================
+     準備功能文字
+     ===================== */
+
+  const tiles = Array.from(
+    document.querySelectorAll("#home .tile")
+  );
+
+  const featureNames = [
+    "認識新朋友",
+    "我的聊天",
+    "興趣社團",
+    "相約活動",
+    "生活分享",
+    "我的資料"
+  ];
+
+  tiles.forEach((tile, index) => {
+    const textNodes = Array.from(
+      tile.childNodes
+    ).filter(node =>
+      node.nodeType === Node.TEXT_NODE &&
+      node.textContent.trim()
+    );
+
+    textNodes.forEach(node => {
+      const label = document.createElement("span");
+
+      label.className = "wm171-feature-label";
+
+      label.textContent =
+        node.textContent.trim();
+
+      node.replaceWith(label);
+    });
+
+    tile.dataset.wm171Feature =
+      featureNames[index] || "";
+  });
+
+  function focusFeature() {
+    tiles.forEach(tile => {
+      tile.classList.toggle(
+        "wm171-focus",
+
+        !tour.hidden &&
+        tile.dataset.wm171Feature ===
+          title.textContent.trim()
+      );
+    });
+  }
+
+  /* =====================
+     逐字打字效果
+     ===================== */
+
+  const typed = document.createElement("p");
+
+  typed.id = "wm171-typing";
+  typed.setAttribute("aria-hidden", "true");
+
+  original.after(typed);
+
+  let timer = null;
+  let fullText = "";
+
+  const reduceMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  );
+
+  function finishTyping() {
+    clearTimeout(timer);
+
+    timer = null;
+
+    typed.textContent = fullText;
+
+    typed.classList.remove("wm171-cursor");
+  }
+
+  function startTyping() {
+    clearTimeout(timer);
+
+    fullText = original.textContent.trim();
+
+    typed.style.minHeight = "";
+
+    typed.textContent = fullText;
+
+    typed.style.minHeight =
+      typed.offsetHeight + "px";
+
+    if (tour.hidden || reduceMotion.matches) {
+      finishTyping();
+      return;
+    }
+
+    const chars = Array.from(fullText);
+
+    let index = 0;
+
+    typed.textContent = "";
+
+    typed.classList.add("wm171-cursor");
+
+    function nextLetter() {
+      if (tour.hidden) {
+        finishTyping();
+        return;
+      }
+
+      typed.textContent += chars[index] || "";
+
+      index++;
+
+      if (index < chars.length) {
+        timer = setTimeout(nextLetter, 115);
+      } else {
+        finishTyping();
+      }
+    }
+
+    timer = setTimeout(nextLetter, 250);
+  }
+
+  function refresh() {
+    focusFeature();
+
+    if (tour.hidden) {
+      finishTyping();
+      return;
+    }
+
+    startTyping();
+  }
+
+  const observer = new MutationObserver(refresh);
+
+  observer.observe(original, {
+    childList: true,
+    subtree: true,
+    characterData: true
+  });
+
+  observer.observe(tour, {
+    attributes: true,
+    attributeFilter: ["hidden"]
+  });
+
+  typed.addEventListener("click", event => {
+    event.stopPropagation();
+
+    finishTyping();
+  });
+
+  reduceMotion.addEventListener?.(
+    "change",
+    refresh
+  );
+
+  refresh();
+
+  console.log(
+    "暖伴 1.7.1 天空雲朵動態教學已載入"
+  );
+
+})();
