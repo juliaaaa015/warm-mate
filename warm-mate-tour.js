@@ -1204,3 +1204,81 @@
 
   document.head.appendChild(style);
 })();
+
+/* 暖伴 1.8.3｜棉花糖藍雲朵 B+C */
+(() => {
+  const layers = document.querySelectorAll(
+    "#wm18-cloud-bg use"
+  );
+
+  if (layers.length >= 2) {
+    layers[0].setAttribute("fill", "#B7DFFF");
+    layers[0].setAttribute("fill-opacity", "0.35");
+
+    layers[1].setAttribute("fill", "#E6F5FF");
+    layers[1].setAttribute("fill-opacity", "0.20");
+    layers[1].setAttribute("stroke", "#B5DFFF");
+    layers[1].setAttribute("stroke-width", "2");
+  }
+
+  const style = document.createElement("style");
+
+  style.textContent = `
+    #wm18-cloud-bg {
+      filter:
+        drop-shadow(0 0 5px #ffffff)
+        drop-shadow(0 0 10px #ffffffaa)
+        drop-shadow(0 4px 10px #91c7ed44)
+        !important;
+    }
+
+    #wm18-title {
+      color: #194D80 !important;
+      font-weight: 900 !important;
+
+      background: rgba(255,255,255,.88);
+      border-radius: 24px;
+      padding: 8px 10px;
+
+      text-shadow: none !important;
+    }
+
+    #wm18-text {
+      color: #234765 !important;
+      font-weight: 700 !important;
+
+      background: rgba(255,255,255,.90);
+      border-radius: 22px;
+
+      padding: 12px;
+
+      text-shadow: none !important;
+    }
+
+    #wm18-bear {
+      filter:
+        drop-shadow(0 0 6px #ffffff);
+    }
+
+    #wm18-voice {
+      color: #245985 !important;
+
+      background: rgba(255,255,255,.86);
+
+      border-radius: 20px;
+      margin: 6px 0;
+    }
+
+    #wm18-next {
+      background: #568DBB !important;
+      color: white !important;
+
+      border: 1px solid #ffffffaa;
+
+      box-shadow:
+        0 0 8px #ffffff88;
+    }
+  `;
+
+  document.head.appendChild(style);
+})();
