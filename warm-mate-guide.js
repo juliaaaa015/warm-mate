@@ -1315,3 +1315,99 @@
 
   console.log("暖伴 1.4 新手引導已載入");
 })();
+
+/* 暖伴 1.4.1 自動語音導覽 */
+(() => {
+  "use strict";
+
+  const tour = document.getElementById("warm-tour");
+  const title = document.getElementById("warm-tour-title");
+  const text = document.getElementById("warm-tour-text");
+  const voiceButton = document.getElementById("warm-tour-voice");
+
+  if (!tour || !title || !text) return;
+
+  if (!("speechSynthesis" in window)) return;
+
+  let lastSpoken = "";
+
+  function speakGuide(force = false) {
+    if (tour.hidden) {
+      window.speechSynthesis.cancel();
+      lastSpoken = "";
+      return;
+    }
+
+    const content =
+      title.textContent + "。" + text.textContent;
+
+    if (!force && content === lastSpoken) return;
+
+    lastSpoken = content;
+
+    window.speechSynthesis.cancel();
+
+    const voice = new SpeechSynthesisUtterance(content);
+
+    voice.lang = "zh-TW";
+    voice.rate = 0.8;
+    voice.pitch = 1.05;
+    voice.volume = 1;
+
+    const voices = window.speechSynthesis.getVoices();
+
+    const taiwanVoice = voices.find(
+      v => v.lang === "zh-TW"
+    );
+
+    if (taiwanVoice) {
+      voice.voice = taiwanVoice;
+    }
+
+    window.speechSynthesis.speak(voice);
+  }
+
+  const observer = new MutationObserver(() => {
+    speakGuide();
+  });
+
+  observer.observe(tour, {
+    attributes: true,
+    attributeFilter: ["hidden"]
+  });
+
+  observer.observe(title, {
+    childList: true,
+    characterData: true,
+    subtree: true
+  });
+
+  observer.observe(text, {
+    childList: true,
+    characterData: true,
+    subtree: true
+  });
+
+  if (voiceButton) {
+    voiceButton.textContent = "🔊 再聽一次";
+
+    voiceButton.onclick = () => {
+      speakGuide(true);
+    };
+  }
+
+  document.addEventListener("click", event => {
+    const button = event.target.closest("button");
+
+    if (!button) return;
+
+    if (
+      button.closest("#login") &&
+      !tour.hidden
+    ) {
+      speakGuide(true);
+    }
+  });
+
+  console.log("暖伴 1.4.1 自動語音導覽已載入");
+})();
