@@ -1,1039 +1,45 @@
 
-/* 暖伴 1.6.2｜暖暖熊星光教學版 */
+/* 暖伴 1.8｜暖暖沉浸式導覽 */
 (() => {
   "use strict";
 
   const $ = id => document.getElementById(id);
-
-  const tour = $("warm-tour");
-  const card = $("warm-tour-card");
-  const bear = $("warm-tour-bear");
-  const title = $("warm-tour-title");
-  const spotlight = $("warm-tour-spotlight");
-
-  if (!tour || !card || !spotlight || !bear || !title) {
-    console.warn("暖暖教學尚未載入");
-    return;
-  }
-
-  // =========================
-  // 熊熊與對話泡泡
-  // =========================
+  const KEY = "warm-tour-v18";
 
   const style = document.createElement("style");
 
   style.textContent = `
-    #warm-tour {
-      background: transparent !important;
-    }
-
-    #warm-tour-shade {
-      display: none !important;
-    }
-
-    #warm-tour-card {
-      position: absolute !important;
-
-      left: var(--warm-x, 12px) !important;
-      top: var(--warm-y, 80px) !important;
-      bottom: auto !important;
-
-      transform: none !important;
-
-      width: min(250px, calc(100% - 24px));
-      max-width: 250px;
-
-      padding: 12px 15px;
-
-      background: #fffaf3;
-      color: #68423e;
-
-      border: 1.5px solid #e8c4bc;
-      border-radius: 20px;
-
-      box-shadow: 0 4px 14px #80504018;
-
-      text-align: left;
+    #wm18-tour {
+      position: fixed;
+      inset: 0;
+      z-index: 100000;
+      background: transparent;
       pointer-events: auto;
     }
 
-    #warm-tour-bear {
-      position: absolute;
-
-      top: -35px;
-      left: -5px;
-
-      font-size: 53px;
-      line-height: 1;
-
-      margin: 0;
-
-      filter: drop-shadow(0 3px 3px #80504022);
-    }
-
-    #warm-tour-icon,
-    #warm-tour-progress,
-    #warm-tour-count {
+    #wm18-tour[hidden] {
       display: none !important;
     }
 
-    #warm-tour-title {
-      font-size: 19px;
-      margin: 2px 0 8px 35px;
-      color: #a34b59;
-    }
+    /* 咖啡色打底的淺藍雲朵 */
 
-    #warm-tour-text {
-      font-size: 17px;
-      line-height: 1.5;
-      margin: 8px 0;
-    }
-
-    #warm-tour-voice {
-      font-size: 14px;
-      min-height: 36px;
-      padding: 4px 8px;
-      color: #95616a;
-    }
-
-    #warm-tour-next {
-      min-height: 44px;
-      padding: 8px 14px;
-      font-size: 16px;
-
-      background: #f2d2d4;
-      color: #854650;
-
-      border-radius: 15px;
-    }
-
-    #warm-tour-skip {
-      background: #fffaf3;
-      color: #896963;
-
-      border: 1px solid #e9d2c8;
-      font-size: 15px;
-
-      min-height: 44px;
-      padding: 8px 16px;
-    }
-
-    #warm-tour-card::after {
-      content: "";
+    #wm18-cloud {
       position: absolute;
 
-      top: -7px;
-      left: 45px;
+      width: min(270px, calc(100% - 40px));
 
-      width: 12px;
-      height: 12px;
+      padding: 24px 20px;
 
-      background: #fffaf3;
+      color: #fffaf0;
 
-      border-top: 1.5px solid #e8c4bc;
-      border-left: 1.5px solid #e8c4bc;
-
-      transform: rotate(45deg);
-    }
-
-    /* =====================
-       奶油金與玫瑰粉星光
-       ===================== */
-
-    #warm-tour-spotlight {
-      overflow: visible !important;
-
-      border: 3px solid #f2cd78 !important;
-      border-radius: 24px !important;
-
-      animation:
-        wm162-glow 2.6s ease-in-out infinite
-        !important;
-
-      pointer-events: none;
-    }
-
-    @keyframes wm162-glow {
-      0%, 100% {
-        box-shadow:
-          0 0 0 3px #efb4c0,
-          0 0 12px #eab1c0,
-          0 0 22px #ffdca577;
-      }
-
-      50% {
-        box-shadow:
-          0 0 0 5px #ffe6a8,
-          0 0 18px #f5cb71,
-          0 0 30px #f4b9c899;
-      }
-    }
-
-    .wm162-star {
-      position: absolute;
-
-      font-size: 28px;
-      line-height: 1;
-
-      color: #dca33f;
-
-      text-shadow:
-        0 0 5px white,
-        0 0 10px #ffdb7f;
-
-      animation:
-        wm162-shine 2.8s ease-in-out infinite;
-
-      pointer-events: none;
-    }
-
-    .wm162-star:nth-child(1) {
-      top: -13px;
-      left: -12px;
-    }
-
-    .wm162-star:nth-child(2) {
-      top: -13px;
-      right: -12px;
-      animation-delay: 0.7s;
-    }
-
-    .wm162-star:nth-child(3) {
-      bottom: -13px;
-      left: -12px;
-      animation-delay: 1.4s;
-    }
-
-    .wm162-star:nth-child(4) {
-      bottom: -13px;
-      right: -12px;
-      animation-delay: 2.1s;
-    }
-
-    @keyframes wm162-shine {
-      0%, 100% {
-        opacity: 0.55;
-        transform: scale(0.85);
-      }
-
-      50% {
-        opacity: 1;
-        transform: scale(1.15);
-      }
-    }
-
-    @media (max-height: 480px) {
-      #warm-tour-card {
-        padding: 9px 12px;
-      }
-
-      #warm-tour-title {
-        font-size: 17px;
-      }
-
-      #warm-tour-text {
-        font-size: 16px;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      #warm-tour-spotlight {
-        animation: none !important;
-
-        box-shadow:
-          0 0 0 4px #ffe09b,
-          0 0 18px #edb5bd !important;
-      }
-
-      .wm162-star {
-        animation: none !important;
-      }
-    }
-  `;
-
-  document.head.appendChild(style);
-
-  bear.textContent = "🐻";
-
-  // 移除舊版星星，避免重複顯示
-
-  spotlight.querySelectorAll(
-    ".warm-sparkle, .wm162-star"
-  ).forEach(star => star.remove());
-
-  for (let i = 0; i < 4; i++) {
-    const star = document.createElement("span");
-
-    star.className = "wm162-star";
-    star.textContent = "✦";
-
-    star.setAttribute("aria-hidden", "true");
-
-    spotlight.appendChild(star);
-  }
-
-  // =========================
-  // 自動尋找介紹中的功能
-  // =========================
-
-  const targets = {
-    "這是您的首頁": "#home .hero",
-    "認識新朋友": "#home .tile:nth-child(1)",
-    "我的聊天": "#home .tile:nth-child(2)",
-    "興趣社團": "#home .tile:nth-child(3)",
-    "相約活動": "#home .tile:nth-child(4)",
-    "生活分享": "#home .tile:nth-child(5)",
-    "我的資料": "#home .tile:nth-child(6)",
-    "暖暖小助手": "#warm-helper"
-  };
-
-  function positionBear() {
-    if (tour.hidden) return;
-
-    const w = tour.clientWidth;
-    const h = tour.clientHeight;
-
-    const cw = card.offsetWidth;
-    const ch = card.offsetHeight;
-
-    const margin = 12;
-    const gap = 38;
-
-    const selector = targets[title.textContent.trim()];
-
-    const target = selector
-      ? document.querySelector(selector)
-      : null;
-
-    const clamp = (x, y) => ({
-      x: Math.max(
-        margin,
-        Math.min(x, w - cw - margin)
-      ),
-
-      y: Math.max(
-        72,
-        Math.min(y, h - ch - margin)
-      )
-    });
-
-    let best = clamp(
-      (w - cw) / 2,
-      (h - ch) / 2
-    );
-
-    if (target) {
-      const r = target.getBoundingClientRect();
-
-      // 優先選擇不遮住功能的位置
-
-      const positions = [
-        clamp(
-          r.right + gap,
-          r.top
-        ),
-
-        clamp(
-          r.left - cw - gap,
-          r.top
-        ),
-
-        clamp(
-          r.left + (r.width - cw) / 2,
-          r.bottom + gap
-        ),
-
-        clamp(
-          r.left + (r.width - cw) / 2,
-          r.top - ch - gap
-        )
-      ];
-
-      function score(p) {
-        const ow = Math.max(
-          0,
-          Math.min(p.x + cw, r.right) -
-          Math.max(p.x, r.left)
-        );
-
-        const oh = Math.max(
-          0,
-          Math.min(p.y + ch, r.bottom) -
-          Math.max(p.y - 35, r.top)
-        );
-
-        const dx =
-          p.x + cw / 2 -
-          (r.left + r.width / 2);
-
-        const dy =
-          p.y + ch / 2 -
-          (r.top + r.height / 2);
-
-        return ow * oh * 1000 +
-          Math.hypot(dx, dy);
-      }
-
-      positions.sort(
-        (a, b) => score(a) - score(b)
-      );
-
-      best = positions[0];
-    }
-
-    card.style.setProperty(
-      "--warm-x",
-      best.x + "px"
-    );
-
-    card.style.setProperty(
-      "--warm-y",
-      best.y + "px"
-    );
-
-    const next = $("warm-tour-next");
-    const voice = $("warm-tour-voice");
-
-    if (next) {
-      next.textContent =
-        title.textContent.includes("太棒了")
-          ? "開始使用 ♡"
-          : "下一步 ›";
-    }
-
-    if (voice) {
-      voice.textContent = "🔊 再聽一次";
-    }
-  }
-
-  let frame = 0;
-
-  function update() {
-    cancelAnimationFrame(frame);
-
-    frame = requestAnimationFrame(
-      positionBear
-    );
-  }
-
-  const observer = new MutationObserver(update);
-
-  observer.observe(title, {
-    childList: true,
-    characterData: true,
-    subtree: true
-  });
-
-  observer.observe(tour, {
-    attributes: true,
-    attributeFilter: ["hidden"]
-  });
-
-  window.addEventListener("resize", update);
-
-  window.addEventListener("scroll", update, {
-    passive: true
-  });
-
-  update();
-
-  console.log(
-    "暖伴 1.6.2 熊熊星光教學已成功載入"
-  );
-
-})();
-
-/* 暖伴 1.6.3｜暖暖雲朵對話框 */
-(() => {
-  "use strict";
-
-  const style = document.createElement("style");
-
-  style.textContent = `
-    #warm-tour-card {
-      background: #fffaf3 !important;
-
-      border: 2px solid #eed4c9 !important;
-
-      border-radius:
-        48px 58px 46px 55px /
-        42px 48px 40px 47px !important;
-
-      padding: 16px 20px !important;
-
-      box-shadow:
-        0 5px 0 #efd8ce55,
-        0 8px 20px #80504012 !important;
-
-      text-align: center !important;
-    }
-
-    /* 移除容易誤導的尖角 */
-
-    #warm-tour-card::after,
-    #warm-tour-card::before {
-      content: none !important;
-      display: none !important;
-    }
-
-    /* 熊熊頭放在雲朵裡 */
-
-    #warm-tour-bear {
-      position: static !important;
-
-      display: block !important;
-
-      font-size: 44px !important;
-      line-height: 1.2 !important;
-
-      margin: 0 auto 5px !important;
-
-      filter: none !important;
-    }
-
-    #warm-tour-title {
-      font-size: 19px !important;
-
-      color: #a34b59 !important;
-
-      margin: 0 0 8px !important;
-
-      text-align: center !important;
-    }
-
-    #warm-tour-text {
-      font-size: 17px !important;
-      line-height: 1.55 !important;
-
-      text-align: center !important;
-
-      margin: 6px 0 !important;
-    }
-
-    #warm-tour-next {
-      border-radius: 30px !important;
-
-      background: #f3d5d6 !important;
-
-      color: #854650 !important;
-
-      min-height: 44px !important;
-    }
-
-    #warm-tour-voice {
-      font-size: 14px !important;
-
-      min-height: 44px !important;
-
-      padding: 4px !important;
-    }
-
-    @media (max-height: 480px) {
-      #warm-tour-bear {
-        font-size: 32px !important;
-      }
-
-      #warm-tour-card {
-        padding: 10px 16px !important;
-      }
-    }
-  `;
-
-  document.head.appendChild(style);
-
-  console.log("暖伴 1.6.3 雲朵教學已載入");
-
-})();
-
-/* 暖伴 1.7｜暖暖魔法雲朵 */
-(() => {
-  "use strict";
-
-  const $ = id => document.getElementById(id);
-
-  const tour = $("warm-tour");
-  const card = $("warm-tour-card");
-  const title = $("warm-tour-title");
-  const content = $("warm-tour-text");
-  const bear = $("warm-tour-bear");
-
-  if (!tour || !card || !title || !content || !bear) {
-    return;
-  }
-
-  const style = document.createElement("style");
-
-  style.textContent = `
-
-    /* =====================
-       半透明藍色魔法雲朵
-       ===================== */
-
-    #warm-tour-card {
-      isolation: isolate;
-
-      background: rgba(210, 234, 255, .88)
-        !important;
-
-      -webkit-backdrop-filter: blur(12px);
-      backdrop-filter: blur(12px);
-
-      border: 2px solid #aecfe9 !important;
-
-      border-radius:
-        48px 58px 46px 55px /
-        45px 50px 42px 50px !important;
-
-      padding: 14px 18px !important;
-
-      box-shadow:
-        0 5px 18px #719ac02b,
-        inset 0 2px 5px #ffffffaa
-        !important;
-
-      text-align: center !important;
-    }
-
-    #warm-tour-card::before,
-    #warm-tour-card::after {
-      content: none !important;
-      display: none !important;
-    }
-
-    /* =====================
-       暖暖熊輕輕浮動
-       ===================== */
-
-    #warm-tour-bear {
-      position: static !important;
-
-      font-size: 45px !important;
-      line-height: 1.2 !important;
-
-      margin: 0 auto 6px !important;
-
-      animation:
-        wm17-bear-float 3s ease-in-out infinite;
-
-      filter:
-        drop-shadow(0 3px 4px #7894b333)
-        !important;
-    }
-
-    @keyframes wm17-bear-float {
-      0%, 100% {
-        transform: translateY(0);
-      }
-
-      50% {
-        transform: translateY(-4px);
-      }
-    }
-
-    /* =====================
-       醒目深藍色文字
-       ===================== */
-
-    #warm-tour-title {
-      color: #234f80 !important;
-
-      font-size: 21px !important;
-      font-weight: 800 !important;
-
-      margin: 0 0 8px !important;
-
-      text-align: center !important;
-    }
-
-    #warm-tour-text {
-      color: #253f59 !important;
-
-      font-size: 18px !important;
-      font-weight: 500 !important;
-
-      line-height: 1.6 !important;
-
-      text-align: center !important;
-
-      margin: 8px 0 !important;
-    }
-
-    /* 打字時的游標 */
-
-    #warm-tour-text.wm17-typing::after {
-      content: "▏";
-
-      color: #356da4;
-
-      font-weight: bold;
-
-      animation:
-        wm17-cursor 1.2s ease-in-out infinite;
-    }
-
-    @keyframes wm17-cursor {
-      0%, 100% {
-        opacity: 1;
-      }
-
-      50% {
-        opacity: .25;
-      }
-    }
-
-    /* =====================
-       雲朵內的操作按鈕
-       ===================== */
-
-    #warm-tour-next {
-      background: #4679ad !important;
-      color: white !important;
-
-      border-radius: 30px !important;
-
-      font-size: 17px !important;
-      font-weight: bold !important;
-
-      min-height: 46px !important;
-    }
-
-    #warm-tour-voice {
-      color: #285581 !important;
-
-      font-size: 15px !important;
-      font-weight: bold;
-
-      min-height: 44px !important;
-    }
-
-    /* =====================
-       正在介紹的功能
-       ===================== */
-
-    .wm17-active-tile {
-      position: relative;
-
-      color: #793c50 !important;
-
-      text-shadow:
-        0 1px 0 #ffffff,
-        0 0 8px #fff0bd;
-
-      animation:
-        wm17-focus-text 2.8s ease-in-out infinite;
-    }
-
-    @keyframes wm17-focus-text {
-      0%, 100% {
-        font-size: 24px;
-
-        text-shadow:
-          0 1px 0 white,
-          0 0 5px #fff1bb;
-      }
-
-      50% {
-        font-size: 28px;
-
-        text-shadow:
-          0 1px 0 white,
-          0 0 14px #ffdb8b;
-      }
-    }
-
-    .wm17-active-tile > span {
-      animation:
-        wm17-icon-float 2.8s ease-in-out infinite;
-    }
-
-    @keyframes wm17-icon-float {
-      0%, 100% {
-        transform: translateY(0) scale(1);
-      }
-
-      50% {
-        transform: translateY(-5px) scale(1.12);
-      }
-    }
-
-    /* 小螢幕調整 */
-
-    @media (max-width: 480px) {
-      @keyframes wm17-focus-text {
-        0%, 100% {
-          font-size: 22px;
-        }
-
-        50% {
-          font-size: 24px;
-        }
-      }
-    }
-
-    /* 減少動態效果 */
-
-    @media (prefers-reduced-motion: reduce) {
-      #warm-tour-bear,
-      #warm-tour-text::after,
-      .wm17-active-tile,
-      .wm17-active-tile > span {
-        animation: none !important;
-      }
-
-      .wm17-active-tile {
-        font-weight: 900 !important;
-        color: #793c50 !important;
-      }
-    }
-
-  `;
-
-  document.head.appendChild(style);
-
-  bear.textContent = "🐻";
-
-  // =========================
-  // 逐字打字動畫
-  // =========================
-
-  let animation = null;
-  let fullText = "";
-
-  const reduceMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)"
-  );
-
-  // 保留完整文字，讓國語朗讀不受影響。
-  // 使用獨立的視覺文字區播放動畫。
-
-  const typed = document.createElement("p");
-
-  typed.id = "wm17-typed-text";
-  typed.setAttribute("aria-hidden", "true");
-
-  content.after(typed);
-
-  const typingStyle = document.createElement("style");
-
-  typingStyle.textContent = `
-    #warm-tour-text {
-      position: absolute !important;
-      width: 1px !important;
-      height: 1px !important;
-      overflow: hidden !important;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
-
-    #wm17-typed-text {
-      color: #253f59;
-
-      font-size: 18px;
-      font-weight: 500;
-
-      line-height: 1.6;
-
-      margin: 8px 0;
-
-      overflow-wrap: anywhere;
-    }
-
-    #wm17-typed-text.wm17-typing::after {
-      content: "▏";
-
-      color: #356da4;
-
-      font-weight: bold;
-
-      animation:
-        wm17-cursor 1.2s ease-in-out infinite;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      #wm17-typed-text::after {
-        animation: none !important;
-      }
-    }
-  `;
-
-  document.head.appendChild(typingStyle);
-
-  function finishTyping() {
-    clearInterval(animation);
-
-    animation = null;
-
-    typed.textContent = fullText;
-    typed.classList.remove("wm17-typing");
-  }
-
-  function typeText() {
-    clearInterval(animation);
-
-    fullText = content.textContent.trim();
-
-    typed.textContent = fullText;
-
-    // 預留完整文字高度，避免雲朵跳動
-    typed.style.minHeight = "";
-
-    const height = typed.offsetHeight;
-
-    typed.style.minHeight = height + "px";
-
-    if (reduceMotion.matches || tour.hidden) {
-      finishTyping();
-      return;
-    }
-
-    const characters = Array.from(fullText);
-
-    let index = 0;
-
-    typed.textContent = "";
-
-    typed.classList.add("wm17-typing");
-
-    animation = setInterval(() => {
-      if (tour.hidden) {
-        finishTyping();
-        return;
-      }
-
-      typed.textContent += characters[index] || "";
-
-      index++;
-
-      if (index >= characters.length) {
-        finishTyping();
-      }
-    }, 65);
-  }
-
-  // =========================
-  // 強調正在介紹的功能
-  // =========================
-
-  const targets = {
-    "認識新朋友": "#home .tile:nth-child(1)",
-    "我的聊天": "#home .tile:nth-child(2)",
-    "興趣社團": "#home .tile:nth-child(3)",
-    "相約活動": "#home .tile:nth-child(4)",
-    "生活分享": "#home .tile:nth-child(5)",
-    "我的資料": "#home .tile:nth-child(6)"
-  };
-
-  function clearFocus() {
-    document.querySelectorAll(".wm17-active-tile")
-      .forEach(tile => {
-        tile.classList.remove("wm17-active-tile");
-      });
-  }
-
-  function focusFeature() {
-    clearFocus();
-
-    if (tour.hidden) return;
-
-    const selector =
-      targets[title.textContent.trim()];
-
-    if (!selector) return;
-
-    const target = document.querySelector(selector);
-
-    if (target) {
-      target.classList.add("wm17-active-tile");
-    }
-  }
-
-  function refresh() {
-    if (tour.hidden) {
-      clearFocus();
-      finishTyping();
-      return;
-    }
-
-    typeText();
-    focusFeature();
-  }
-
-  const observer = new MutationObserver(refresh);
-
-  observer.observe(content, {
-    childList: true,
-    characterData: true,
-    subtree: true
-  });
-
-  observer.observe(tour, {
-    attributes: true,
-    attributeFilter: ["hidden"]
-  });
-
-  // 點一下文字可立即顯示完整解說
-
-  typed.addEventListener("click", event => {
-    event.stopPropagation();
-    finishTyping();
-  });
-
-  reduceMotion.addEventListener?.(
-    "change",
-    () => {
-      if (reduceMotion.matches) finishTyping();
-    }
-  );
-
-  refresh();
-
-  console.log(
-    "暖伴 1.7 魔法雲朵教學已載入"
-  );
-
-})();
-
-/* 暖伴 1.7.1｜天空雲朵動態教學 */
-(() => {
-  "use strict";
-
-  const $ = id => document.getElementById(id);
-
-  const tour = $("warm-tour");
-  const card = $("warm-tour-card");
-  const title = $("warm-tour-title");
-  const original = $("warm-tour-text");
-
-  if (!tour || !card || !title || !original) return;
-
-  const style = document.createElement("style");
-
-  style.textContent = `
-    /* 真正半透明的雲朵 */
-
-    #warm-tour-card {
-      background: transparent !important;
-
-      border: none !important;
-
-      border-radius: 0 !important;
-
-      box-shadow: none !important;
-
-      backdrop-filter: none !important;
-      -webkit-backdrop-filter: none !important;
+      text-align: center;
 
       isolation: isolate;
 
-      width: min(270px, calc(100% - 28px))
-        !important;
-
-      max-width: 270px !important;
-
-      padding: 24px 22px !important;
+      box-sizing: border-box;
     }
 
-    #wm171-cloud {
+    #wm18-cloud-bg {
       position: absolute;
 
       inset: -8px -10px;
@@ -1043,28 +49,27 @@
 
       z-index: -1;
 
+      overflow: visible;
+
       pointer-events: none;
 
-      overflow: visible;
+      filter: drop-shadow(
+        0 5px 10px #50352d30
+      );
     }
 
-    #warm-tour-card::before,
-    #warm-tour-card::after {
-      display: none !important;
-      content: none !important;
-    }
+    #wm18-bear {
+      font-size: 46px;
 
-    /* 暖暖熊 */
+      line-height: 1.2;
 
-    #warm-tour-bear {
-      font-size: 46px !important;
+      margin-bottom: 8px;
 
       animation:
-        wm171-bear 2.8s ease-in-out infinite
-        !important;
+        wm18-float 2.8s ease-in-out infinite;
     }
 
-    @keyframes wm171-bear {
+    @keyframes wm18-float {
       0%, 100% {
         transform: translateY(0);
       }
@@ -1074,58 +79,44 @@
       }
     }
 
-    /* 深藍色醒目標題 */
+    #wm18-title {
+      color: #fff0b5;
 
-    #warm-tour-title {
-      font-size: 22px !important;
+      font-size: 22px;
 
-      color: #153e70 !important;
+      font-weight: 900;
 
-      font-weight: 900 !important;
+      margin: 6px 0 10px;
 
-      text-shadow:
-        0 1px 3px white,
-        0 0 5px white;
-
-      margin: 4px 0 10px !important;
+      text-shadow: 0 2px 4px #50352d;
     }
 
-    #wm17-typed-text {
-      display: none !important;
-    }
+    #wm18-text {
+      color: #fffdf5;
 
-    /* 真正逐字出現的文字 */
+      font-size: 19px;
 
-    #wm171-typing {
-      font-size: 18px;
+      font-weight: bold;
 
-      font-weight: 700;
-
-      line-height: 1.65;
-
-      color: #163a62;
-
-      text-shadow:
-        0 0 4px #ffffff,
-        0 1px 2px #ffffff;
+      line-height: 1.6;
 
       margin: 8px 0;
 
-      white-space: pre-wrap;
-
       overflow-wrap: anywhere;
+
+      text-shadow: 0 1px 3px #50352d;
     }
 
-    .wm171-cursor::after {
+    #wm18-text.typing::after {
       content: "│";
 
-      color: #175caa;
+      color: #ffdf99;
 
       animation:
-        wm171-blink 1.4s ease-in-out infinite;
+        wm18-cursor 1.4s infinite;
     }
 
-    @keyframes wm171-blink {
+    @keyframes wm18-cursor {
       0%, 100% {
         opacity: 1;
       }
@@ -1135,347 +126,989 @@
       }
     }
 
-    #warm-tour-next {
-      background: rgba(48, 100, 153, .9)
-        !important;
+    #wm18-next {
+      width: 100%;
 
-      color: white !important;
+      background: #d0e8fa;
 
-      border-radius: 30px !important;
+      color: #244e75;
+
+      font-weight: bold;
+
+      border-radius: 26px;
+
+      min-height: 46px;
     }
 
-    #warm-tour-voice {
-      color: #174774 !important;
+    #wm18-voice {
+      background: transparent;
 
-      font-weight: 800 !important;
+      color: #fff5dc;
 
-      text-shadow: 0 0 4px white;
+      font-size: 15px;
+
+      min-height: 44px;
+
+      padding: 5px 10px;
     }
 
-    /* 停用舊版整張卡片動畫 */
+    #wm18-skip {
+      position: absolute;
 
-    .wm17-active-tile {
-      animation: none !important;
+      top: calc(
+        12px + env(safe-area-inset-top)
+      );
+
+      right: 14px;
+
+      z-index: 10;
+
+      background: #fff8ed;
+
+      color: #805b4c;
+
+      border: 1px solid #e2c8b4;
+
+      border-radius: 24px;
+
+      font-size: 16px;
     }
 
-    /* 功能名稱獨立放大 */
+    #wm18-spotlight {
+      position: absolute;
 
-    .wm171-feature-label {
-      display: inline-block;
+      border: 3px solid #f4c75f;
 
-      transform-origin: center;
+      border-radius: 22px;
 
-      transition:
-        color .3s,
-        transform .3s;
-    }
-
-    .wm171-focus .wm171-feature-label {
-      color: #a02c50 !important;
-
-      font-weight: 900 !important;
+      pointer-events: none;
 
       animation:
-        wm171-pop 2.4s ease-in-out infinite
-        !important;
+        wm18-glow 2.6s ease-in-out infinite;
     }
 
-    @keyframes wm171-pop {
+    #wm18-spotlight[hidden] {
+      display: none !important;
+    }
+
+    @keyframes wm18-glow {
       0%, 100% {
+        box-shadow:
+          0 0 0 3px #ffe6a8,
+          0 0 10px #edbd55;
+      }
+
+      50% {
+        box-shadow:
+          0 0 0 5px #fff0c1,
+          0 0 20px #f4c75f,
+          0 0 32px #ffdd8877;
+      }
+    }
+
+    .wm18-star {
+      position: absolute;
+
+      font-size: 26px;
+
+      line-height: 1;
+
+      color: #dba437;
+
+      text-shadow: 0 0 8px #ffe8a0;
+
+      animation:
+        wm18-shine 2.8s ease-in-out infinite;
+    }
+
+    .wm18-star:nth-child(1) {
+      top: -13px;
+      left: -12px;
+    }
+
+    .wm18-star:nth-child(2) {
+      top: -13px;
+      right: -12px;
+      animation-delay: .7s;
+    }
+
+    .wm18-star:nth-child(3) {
+      bottom: -13px;
+      left: -12px;
+      animation-delay: 1.4s;
+    }
+
+    .wm18-star:nth-child(4) {
+      bottom: -13px;
+      right: -12px;
+      animation-delay: 2.1s;
+    }
+
+    @keyframes wm18-shine {
+      0%, 100% {
+        opacity: .6;
+        transform: scale(.85);
+      }
+
+      50% {
+        opacity: 1;
+        transform: scale(1.15);
+      }
+    }
+
+    /* 首頁功能文字恢復原本大小 */
+
+    #home .tile .wm18-label {
+      display: block;
+
+      font-size: inherit;
+
+      margin: 0;
+
+      line-height: 1.4;
+    }
+
+    /* 只有介紹中的文字放大 */
+
+    .wm18-focused .wm18-label {
+      color: #a33d55;
+
+      font-weight: 900;
+
+      animation:
+        wm18-label-pop 2.6s ease-in-out infinite;
+    }
+
+    @keyframes wm18-label-pop {
+      0%, 100% {
+        transform: scale(1.03);
+
+        text-shadow: 0 0 4px white;
+      }
+
+      50% {
         transform: scale(1.12);
 
         text-shadow:
-          0 1px 2px white,
-          0 0 8px #fff2b5;
-      }
-
-      50% {
-        transform:
-          translateY(-3px) scale(1.28);
-
-        text-shadow:
           0 0 5px white,
-          0 0 14px #ffcb63,
-          0 0 22px #ffe39b;
+          0 0 13px #ffd779;
       }
     }
 
-    .wm171-focus > span:first-child {
-      animation:
-        wm171-icon 2.4s ease-in-out infinite
-        !important;
-    }
-
-    @keyframes wm171-icon {
-      0%, 100% {
-        transform: scale(1);
+    @media (max-height: 480px) {
+      #wm18-cloud {
+        padding: 12px 18px;
       }
 
-      50% {
-        transform:
-          translateY(-4px) scale(1.15);
-      }
-    }
-
-    /* 金色星光保留 */
-
-    #warm-tour-spotlight {
-      border-color: #e9b746 !important;
-
-      animation:
-        wm171-gold 2.6s ease-in-out infinite
-        !important;
-    }
-
-    @keyframes wm171-gold {
-      0%, 100% {
-        box-shadow:
-          0 0 0 3px #ffe5a4,
-          0 0 10px #ffd478;
+      #wm18-bear {
+        font-size: 32px;
       }
 
-      50% {
-        box-shadow:
-          0 0 0 5px #ffe7aa,
-          0 0 20px #f4c45f,
-          0 0 30px #ffe5a477;
+      #wm18-text {
+        font-size: 16px;
+      }
+
+      #wm18-title {
+        font-size: 18px;
       }
     }
-
-    /* 尊重裝置減少動態設定 */
 
     @media (prefers-reduced-motion: reduce) {
-      #warm-tour-bear,
-      #warm-tour-spotlight,
-      .wm171-focus .wm171-feature-label,
-      .wm171-focus > span:first-child,
-      .wm171-cursor::after {
+      #wm18-bear,
+      #wm18-spotlight,
+      #wm18-text::after,
+      .wm18-star,
+      .wm18-focused .wm18-label {
         animation: none !important;
       }
 
-      .wm171-focus .wm171-feature-label {
-        transform: scale(1.15);
+      .wm18-focused .wm18-label {
+        transform: scale(1.08);
       }
     }
   `;
 
   document.head.appendChild(style);
 
-  /* =====================
-     繪製真正的雲朵輪廓
-     ===================== */
+  /* =========================
+     建立新版教學介面
+     ========================= */
 
-  const cloud = document.createElementNS(
-    "http://www.w3.org/2000/svg",
-    "svg"
+  const tour = document.createElement("div");
+
+  tour.id = "wm18-tour";
+  tour.hidden = true;
+
+  tour.setAttribute("role", "dialog");
+  tour.setAttribute("aria-modal", "true");
+  tour.setAttribute(
+    "aria-labelledby", "wm18-title"
   );
 
-  cloud.id = "wm171-cloud";
+  tour.innerHTML = `
+    <div id="wm18-spotlight" hidden>
+      <span class="wm18-star">✦</span>
+      <span class="wm18-star">✦</span>
+      <span class="wm18-star">✦</span>
+      <span class="wm18-star">✦</span>
+    </div>
 
-  cloud.setAttribute(
-    "viewBox", "0 0 320 300"
-  );
+    <button id="wm18-skip">
+      跳過教學
+    </button>
 
-  cloud.setAttribute(
-    "preserveAspectRatio", "none"
-  );
+    <div id="wm18-cloud">
 
-  cloud.setAttribute("aria-hidden", "true");
+      <svg id="wm18-cloud-bg"
+        viewBox="0 0 320 300"
+        preserveAspectRatio="none"
+        aria-hidden="true">
 
-  cloud.innerHTML = `
-    <path
-      d="
-        M 52 18
-        Q 80 -2 110 15
-        Q 160 -8 200 15
-        Q 255 -1 278 28
-        Q 320 42 306 80
-        Q 330 120 308 150
-        Q 328 190 306 220
-        Q 320 265 278 278
-        Q 250 310 208 284
-        Q 160 308 120 284
-        Q 80 310 48 278
-        Q 0 275 15 230
-        Q -8 195 12 160
-        Q -8 120 12 90
-        Q -3 42 52 18
-        Z
-      "
-      fill="#b8dcff"
-      fill-opacity="0.48"
-      stroke="#83b5df"
-      stroke-width="1.8"
-      stroke-opacity="0.85"
-    />
+        <defs>
+          <path id="wm18-shape"
+            d="
+              M 52 18
+              Q 80 -2 110 15
+              Q 160 -8 200 15
+              Q 255 -1 278 28
+              Q 320 42 306 80
+              Q 330 120 308 150
+              Q 328 190 306 220
+              Q 320 265 278 278
+              Q 250 310 208 284
+              Q 160 308 120 284
+              Q 80 310 48 278
+              Q 0 275 15 230
+              Q -8 195 12 160
+              Q -8 120 12 90
+              Q -3 42 52 18
+              Z
+            "
+          />
+        </defs>
+
+        <!-- 咖啡色打底 -->
+
+        <use href="#wm18-shape"
+          fill="#594238"
+          fill-opacity=".97"
+        />
+
+        <!-- 半透明淺藍色雲朵 -->
+
+        <use href="#wm18-shape"
+          fill="#b9ddff"
+          fill-opacity=".19"
+          stroke="#acd4f3"
+          stroke-width="2.5"
+        />
+
+      </svg>
+
+      <div id="wm18-bear">🐻</div>
+
+      <h2 id="wm18-title"></h2>
+
+      <p id="wm18-text"></p>
+
+      <button id="wm18-voice">
+        🔊 再聽一次
+      </button>
+
+      <button id="wm18-next">
+        下一步 ›
+      </button>
+
+    </div>
   `;
 
-  card.prepend(cloud);
+  document.body.appendChild(tour);
 
-  /* =====================
-     準備功能文字
-     ===================== */
+  const cloud = $("wm18-cloud");
+  const spotlight = $("wm18-spotlight");
+  const text = $("wm18-text");
 
-  const tiles = Array.from(
-    document.querySelectorAll("#home .tile")
-  );
+  /* =========================
+     整理首頁功能名稱
+     ========================= */
 
-  const featureNames = [
-    "認識新朋友",
-    "我的聊天",
-    "興趣社團",
-    "相約活動",
-    "生活分享",
-    "我的資料"
+  document.querySelectorAll("#home .tile")
+    .forEach(tile => {
+      Array.from(tile.childNodes)
+        .filter(node =>
+          node.nodeType === Node.TEXT_NODE &&
+          node.textContent.trim()
+        )
+        .forEach(node => {
+          const label =
+            document.createElement("span");
+
+          label.className = "wm18-label";
+
+          label.textContent =
+            node.textContent.trim();
+
+          node.replaceWith(label);
+        });
+    });
+
+  /* =========================
+     完整沉浸式教學內容
+     ========================= */
+
+  const steps = [
+    {
+      page: "home",
+      title: "歡迎來到暖伴！",
+      text: "您好呀！我是暖暖。接下來陪您一起認識每個功能。"
+    },
+
+    {
+      page: "home",
+      target: "#home .tile:nth-child(1)",
+      title: "認識新朋友",
+      text: "點選這裡，可以認識有共同興趣的新朋友。"
+    },
+
+    {
+      page: "friends",
+      target: "#friendSearch",
+      title: "搜尋朋友",
+      text: "輸入喜歡的興趣或地區，就可以尋找適合的朋友。"
+    },
+
+    {
+      page: "friends",
+      target: "#friendList button",
+      title: "新增好友",
+      text: "找到喜歡的朋友後，按下加好友，就能送出展示邀請。"
+    },
+
+    {
+      page: "home",
+      target: "#home .tile:nth-child(2)",
+      title: "我的聊天",
+      text: "在這裡可以和暖伴的朋友聊天。"
+    },
+
+    {
+      page: "chat",
+      target: "#wm-friend-list",
+      title: "選擇聊天好友",
+      text: "每位好友都有自己的聊天室，聊天紀錄會分開保存。"
+    },
+
+    {
+      page: "chat",
+      room: true,
+      target: "#messageInput",
+      title: "輸入聊天訊息",
+      text: "在這裡打出您想和朋友說的話。"
+    },
+
+    {
+      page: "chat",
+      room: true,
+      target: "#chat .chat-input button[type=submit], #chat .chat-input .primary",
+      title: "傳送訊息",
+      text: "確認文字內容後，按下傳送，就完成了。"
+    },
+
+    {
+      page: "chat",
+      room: true,
+      target: "#chat .quick-replies",
+      title: "建議回覆",
+      text: "不知道怎麼回覆時，可以選一句喜歡的話，再按傳送。"
+    },
+
+    {
+      page: "chat",
+      room: true,
+      target: ".sticker-toggle",
+      title: "可愛貼圖",
+      text: "按下這裡，可以挑選喜歡的貼圖，預覽後再傳送。"
+    },
+
+    {
+      page: "chat",
+      room: true,
+      target: "#wm-mic",
+      title: "語音訊息",
+      text: "點一下麥克風開始錄音，再點一下停止。可以先試聽，再決定是否傳送。"
+    },
+
+    {
+      page: "home",
+      target: "#home .tile:nth-child(3)",
+      title: "興趣社團",
+      text: "來看看有哪些有趣的社團吧！"
+    },
+
+    {
+      page: "clubs",
+      target: "#clubList .card:first-child",
+      title: "加入社團",
+      text: "選擇喜歡的社團，就可以加入並分享自己的興趣。"
+    },
+
+    {
+      page: "home",
+      target: "#home .tile:nth-child(4)",
+      title: "相約活動",
+      text: "想和朋友一起參加活動，可以從這裡進入。"
+    },
+
+    {
+      page: "events",
+      target: "#eventList .card:first-child",
+      title: "查看活動",
+      text: "這裡會顯示活動的時間和地點。喜歡的活動可以按我要參加。"
+    },
+
+    {
+      page: "home",
+      target: "#home .tile:nth-child(5)",
+      title: "生活分享",
+      text: "把每天開心的事情分享給朋友們。"
+    },
+
+    {
+      page: "feed",
+      target: "#postInput",
+      title: "寫下生活點滴",
+      text: "在這裡寫下今天發生的事情。"
+    },
+
+    {
+      page: "feed",
+      target: "#feed .primary",
+      title: "發表貼文",
+      text: "寫完之後按下發表貼文，就能完成分享。"
+    },
+
+    {
+      page: "home",
+      target: "#home .tile:nth-child(6)",
+      title: "我的資料",
+      text: "在這裡可以管理自己的個人介紹。"
+    },
+
+    {
+      page: "profile",
+      target: "#profile .profile .secondary",
+      title: "編輯個人資料",
+      text: "可以修改自己的暱稱，讓朋友更容易認識您。"
+    },
+
+    {
+      page: "home",
+      target: "#warm-helper",
+      title: "暖暖小助手",
+      text: "遇到不會使用的功能，隨時點我。我可以陪您再次學習。"
+    },
+
+    {
+      page: "home",
+      title: "太棒了！",
+      text: "您已經認識暖伴的功能囉！現在就開始探索吧！"
+    }
   ];
 
-  tiles.forEach((tile, index) => {
-    const textNodes = Array.from(
-      tile.childNodes
-    ).filter(node =>
-      node.nodeType === Node.TEXT_NODE &&
-      node.textContent.trim()
-    );
-
-    textNodes.forEach(node => {
-      const label = document.createElement("span");
-
-      label.className = "wm171-feature-label";
-
-      label.textContent =
-        node.textContent.trim();
-
-      node.replaceWith(label);
-    });
-
-    tile.dataset.wm171Feature =
-      featureNames[index] || "";
-  });
-
-  function focusFeature() {
-    tiles.forEach(tile => {
-      tile.classList.toggle(
-        "wm171-focus",
-
-        !tour.hidden &&
-        tile.dataset.wm171Feature ===
-          title.textContent.trim()
-      );
-    });
-  }
-
-  /* =====================
-     逐字打字效果
-     ===================== */
-
-  const typed = document.createElement("p");
-
-  typed.id = "wm171-typing";
-  typed.setAttribute("aria-hidden", "true");
-
-  original.after(typed);
-
+  let index = 0;
+  let active = false;
   let timer = null;
+  let frame = 0;
   let fullText = "";
+  let target = null;
+  let previousFocus = null;
+  let stepToken = 0;
 
-  const reduceMotion = window.matchMedia(
+  const reduceMotion = matchMedia(
     "(prefers-reduced-motion: reduce)"
   );
+
+  function stopVoice() {
+    if ("speechSynthesis" in window) {
+      speechSynthesis.cancel();
+    }
+  }
+
+  function speak() {
+    if (
+      !("speechSynthesis" in window) ||
+      !("SpeechSynthesisUtterance" in window)
+    ) return;
+
+    stopVoice();
+
+    const step = steps[index];
+
+    const voice =
+      new SpeechSynthesisUtterance(
+        step.title + "。" + step.text
+      );
+
+    voice.lang = "zh-TW";
+    voice.rate = .85;
+
+    speechSynthesis.speak(voice);
+  }
 
   function finishTyping() {
     clearTimeout(timer);
 
     timer = null;
 
-    typed.textContent = fullText;
+    text.textContent = fullText;
 
-    typed.classList.remove("wm171-cursor");
+    text.classList.remove("typing");
   }
 
-  function startTyping() {
+  function typeText(value) {
     clearTimeout(timer);
 
-    fullText = original.textContent.trim();
+    fullText = value;
 
-    typed.style.minHeight = "";
+    text.style.minHeight = "";
 
-    typed.textContent = fullText;
+    text.textContent = value;
 
-    typed.style.minHeight =
-      typed.offsetHeight + "px";
+    text.style.minHeight =
+      text.offsetHeight + "px";
 
-    if (tour.hidden || reduceMotion.matches) {
+    if (reduceMotion.matches) {
       finishTyping();
       return;
     }
 
-    const chars = Array.from(fullText);
+    const chars = Array.from(value);
 
-    let index = 0;
+    let i = 0;
 
-    typed.textContent = "";
+    text.textContent = "";
 
-    typed.classList.add("wm171-cursor");
+    text.classList.add("typing");
 
-    function nextLetter() {
-      if (tour.hidden) {
-        finishTyping();
-        return;
-      }
+    function write() {
+      if (!active) return;
 
-      typed.textContent += chars[index] || "";
+      text.textContent += chars[i++] || "";
 
-      index++;
-
-      if (index < chars.length) {
-        timer = setTimeout(nextLetter, 115);
+      if (i < chars.length) {
+        timer = setTimeout(write, 105);
       } else {
         finishTyping();
       }
     }
 
-    timer = setTimeout(nextLetter, 250);
+    timer = setTimeout(write, 180);
   }
 
-  function refresh() {
-    focusFeature();
+  function clearFocus() {
+    document.querySelectorAll(".wm18-focused")
+      .forEach(el =>
+        el.classList.remove("wm18-focused")
+      );
 
-    if (tour.hidden) {
-      finishTyping();
+    spotlight.hidden = true;
+    target = null;
+  }
+
+  /* =========================
+     雲朵自動避開教學功能
+     ========================= */
+
+  function position() {
+    if (!active) return;
+
+    const w = tour.clientWidth;
+    const h = tour.clientHeight;
+
+    const cw = cloud.offsetWidth;
+    const ch = cloud.offsetHeight;
+
+    const margin = 20;
+    const gap = 32;
+
+    const clamp = (x, y) => ({
+      x: Math.max(
+        margin,
+        Math.min(x, w - cw - margin)
+      ),
+
+      y: Math.max(
+        65,
+        Math.min(y, h - ch - margin)
+      )
+    });
+
+    let best = clamp(
+      (w - cw) / 2,
+      (h - ch) / 2
+    );
+
+    spotlight.hidden = true;
+
+    if (target) {
+      const r = target.getBoundingClientRect();
+
+      if (
+        r.width &&
+        r.height &&
+        r.bottom > 0 &&
+        r.top < h
+      ) {
+        spotlight.hidden = false;
+
+        const left = Math.max(7, r.left - 6);
+        const top = Math.max(7, r.top - 6);
+
+        const right =
+          Math.min(w - 7, r.right + 6);
+
+        const bottom =
+          Math.min(h - 7, r.bottom + 6);
+
+        Object.assign(spotlight.style, {
+          left: left + "px",
+          top: top + "px",
+          width: (right - left) + "px",
+          height: (bottom - top) + "px"
+        });
+
+        const choices = [
+          clamp(r.right + gap, r.top),
+
+          clamp(
+            r.left - cw - gap,
+            r.top
+          ),
+
+          clamp(
+            r.left + (r.width - cw) / 2,
+            r.bottom + gap
+          ),
+
+          clamp(
+            r.left + (r.width - cw) / 2,
+            r.top - ch - gap
+          )
+        ];
+
+        function score(p) {
+          const ow = Math.max(
+            0,
+            Math.min(p.x + cw + 10, r.right) -
+            Math.max(p.x - 10, r.left)
+          );
+
+          const oh = Math.max(
+            0,
+            Math.min(p.y + ch + 8, r.bottom) -
+            Math.max(p.y - 8, r.top)
+          );
+
+          return ow * oh * 1000 +
+            Math.hypot(
+              p.x + cw / 2 -
+                (r.left + r.width / 2),
+
+              p.y + ch / 2 -
+                (r.top + r.height / 2)
+            );
+        }
+
+        choices.sort(
+          (a, b) => score(a) - score(b)
+        );
+
+        best = choices[0];
+      }
+    }
+
+    cloud.style.left = best.x + "px";
+    cloud.style.top = best.y + "px";
+  }
+
+  function schedulePosition() {
+    cancelAnimationFrame(frame);
+
+    frame = requestAnimationFrame(position);
+  }
+
+  /* =========================
+     自動進入相關功能頁面
+     ========================= */
+
+  function navigate(step) {
+    const currentPage =
+      document.querySelector(".page.active")?.id;
+
+    const roomBack = $("wm-room-back");
+
+    const inRoom =
+      roomBack &&
+      !roomBack.closest(".card")?.hidden;
+
+    if (
+      currentPage !== step.page ||
+      (step.page === "chat" &&
+        !step.room && inRoom)
+    ) {
+      showPage(step.page);
+    }
+
+    if (step.room) {
+      const list = $("wm-friend-list");
+
+      if (list && !list.hidden) {
+        list.querySelector(".wm-friend")?.click();
+      }
+    }
+  }
+
+  function render() {
+    if (!active) return;
+
+    const token = ++stepToken;
+    const step = steps[index];
+
+    stopVoice();
+    clearFocus();
+
+    navigate(step);
+
+    $("wm18-title").textContent =
+      step.title;
+
+    $("wm18-next").textContent =
+      index === steps.length - 1
+        ? "開始使用暖伴 ♡"
+        : "下一步 ›";
+
+    typeText(step.text);
+    speak();
+
+    function findTarget(attempt = 0) {
+      if (!active || token !== stepToken) {
+        return;
+      }
+
+      if (step.room && !$("wm-room-back")?.offsetHeight) {
+        const list = $("wm-friend-list");
+
+        if (list && !list.hidden) {
+          list.querySelector(".wm-friend")?.click();
+        }
+      }
+
+      target = step.target
+        ? document.querySelector(step.target)
+        : null;
+
+      if (
+        step.target &&
+        (!target || !target.getClientRects().length) &&
+        attempt < 10
+      ) {
+        setTimeout(
+          () => findTarget(attempt + 1),
+          150
+        );
+
+        return;
+      }
+
+      if (target) {
+        target.classList.add("wm18-focused");
+
+        target.scrollIntoView({
+          behavior: "instant",
+          block: "center"
+        });
+      }
+
+      schedulePosition();
+    }
+
+    findTarget();
+    schedulePosition();
+  }
+
+  function read(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  }
+
+  function save(key, value) {
+    try {
+      localStorage.setItem(key, value);
+    } catch {}
+  }
+
+  function start() {
+    if (active) return;
+
+    const oldDialog = $("warm-guide-dialog");
+
+    if (oldDialog?.open) {
+      oldDialog.close();
+    }
+
+    previousFocus = document.activeElement;
+
+    showPage("home");
+
+    active = true;
+    index = 0;
+
+    tour.hidden = false;
+
+    $("app").inert = true;
+
+    if ($("warm-helper")) {
+      $("warm-helper").inert = true;
+    }
+
+    render();
+
+    $("wm18-next").focus({
+      preventScroll: true
+    });
+  }
+
+  function finish() {
+    active = false;
+    stepToken++;
+
+    clearTimeout(timer);
+    cancelAnimationFrame(frame);
+
+    stopVoice();
+    clearFocus();
+
+    tour.hidden = true;
+
+    $("app").inert = false;
+
+    if ($("warm-helper")) {
+      $("warm-helper").inert = false;
+    }
+
+    save(KEY, "1");
+    save("warm-tour-v14", "1");
+    save("warm-guide-seen", "1");
+
+    showPage("home");
+
+    if (previousFocus?.offsetParent) {
+      previousFocus.focus();
+    }
+  }
+
+  $("wm18-next").onclick = () => {
+    if (index >= steps.length - 1) {
+      finish();
       return;
     }
 
-    startTyping();
-  }
+    index++;
+    render();
+  };
 
-  const observer = new MutationObserver(refresh);
+  $("wm18-skip").onclick = finish;
+  $("wm18-voice").onclick = speak;
 
-  observer.observe(original, {
-    childList: true,
-    subtree: true,
-    characterData: true
+  text.onclick = finishTyping;
+
+  tour.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      finish();
+    }
+
+    if (event.key === "Tab") {
+      const buttons = Array.from(
+        tour.querySelectorAll("button")
+      );
+
+      const first = buttons[0];
+      const last = buttons[buttons.length - 1];
+
+      if (
+        event.shiftKey &&
+        document.activeElement === first
+      ) {
+        event.preventDefault();
+        last.focus();
+      } else if (
+        !event.shiftKey &&
+        document.activeElement === last
+      ) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
   });
 
-  observer.observe(tour, {
-    attributes: true,
-    attributeFilter: ["hidden"]
-  });
-
-  typed.addEventListener("click", event => {
-    event.stopPropagation();
-
-    finishTyping();
-  });
-
-  reduceMotion.addEventListener?.(
-    "change",
-    refresh
+  window.addEventListener(
+    "resize", schedulePosition
   );
 
-  refresh();
+  window.addEventListener(
+    "scroll", schedulePosition,
+    { passive: true }
+  );
+
+  /* =========================
+     取代舊版新手引導入口
+     ========================= */
+
+  document.addEventListener(
+    "click",
+    event => {
+      const button =
+        event.target.closest("button");
+
+      if (
+        button &&
+        button.textContent.includes(
+          "重新觀看新手引導"
+        )
+      ) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+
+        start();
+      }
+    },
+    true
+  );
+
+  const oldEnter = enterApp;
+
+  enterApp = function() {
+    save("warm-tour-v14", "1");
+    save("warm-guide-seen", "1");
+
+    oldEnter();
+
+    const oldTour = $("warm-tour");
+
+    if (oldTour && !oldTour.hidden) {
+      $("warm-tour-skip")?.click();
+    }
+
+    if (!read(KEY)) {
+      start();
+    }
+  };
 
   console.log(
-    "暖伴 1.7.1 天空雲朵動態教學已載入"
+    "暖伴 1.8 沉浸式導覽已載入"
   );
 
 })();
