@@ -1272,12 +1272,662 @@
     }
   }
 
+ 
+  // =====================================
+  // 暖伴 2.0.6｜我的會員中心
+  // =====================================
+
+  const memberStyle = document.createElement("style");
+
+  memberStyle.textContent = `
+    .wm6-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    #login .wm6-tile {
+      width: 100%;
+      min-height: 120px;
+      margin: 0;
+      padding: 14px 8px;
+      font-size: 19px;
+      font-weight: bold;
+      color: #68443e;
+      border: 2px solid #ffffffaa;
+      border-radius: 24px;
+      box-shadow: 0 4px 12px #80504012;
+    }
+
+    .wm6-tile span {
+      display: block;
+      font-size: 36px;
+      margin-bottom: 8px;
+    }
+
+    .wm6-editor {
+      text-align: left;
+      padding: 18px;
+      background: #fff5e9;
+      border-radius: 24px;
+    }
+
+    .wm6-editor label {
+      display: block;
+      font-weight: bold;
+      margin: 16px 0 8px;
+    }
+
+    .wm6-editor input,
+    .wm6-editor select {
+      min-height: 52px;
+    }
+
+    .wm6-home-banner {
+      padding: 20px;
+      background: linear-gradient(
+        135deg,#f7d6d8,#fff0da
+      );
+      border-radius: 24px;
+      margin: 16px 0;
+    }
+
+    .wm6-home-banner h2 {
+      margin: 8px 0 !important;
+    }
+
+    #wm-onboarding[hidden] {
+      display: none !important;
+    }
+
+    #wmo-content .wm6-caption {
+      color: #816b65;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+  `;
+
+  document.head.appendChild(memberStyle);
+
+  let wm6Member = null;
+  let wm6Photo = null;
+  let wm6PhotoBusy = false;
+
+  // 確認目前登入者與會員相同
+
+  async function wm6VerifyUser() {
+    const user = await getDeviceUser(false);
+
+    if (
+      !user ||
+      !wm6Member ||
+      user.id !== wm6Member.id
+    ) {
+      throw new Error("SESSION_INVALID");
+    }
+
+    return user;
+  }
+
+  // 顯示會員頭像
+
+  async function wm6Avatar(parent, data) {
+    const box = document.createElement("div");
+
+    box.className = "wmo-photo";
+    box.textContent = "🧸";
+
+    parent.appendChild(box);
+
+    if (!data.avatar_url) return box;
+
+    try {
+      const result = await client.storage
+        .from("warm-avatars")
+        .createSignedUrl(data.avatar_url, 300);
+
+      if (result.error) throw result.error;
+
+      const image = document.createElement("img");
+
+      image.src = result.data.signedUrl;
+      image.alt = "您的個人照片";
+
+      box.replaceChildren(image);
+
+    } catch {
+      const hint = document.createElement("p");
+
+      hint.className = "wm6-caption";
+      hint.textContent = "照片暫時無法載入。";
+
+      parent.appendChild(hint);
+    }
+
+    return box;
+  }
+
+  // 暖暖個人化問候
+
+  function wm6Greeting(text) {
+    if (!("speechSynthesis" in window)) return;
+
+    speechSynthesis.cancel();
+
+    const voice =
+      new SpeechSynthesisUtterance(text);
+
+    voice.lang = "zh-TW";
+    voice.rate = 0.85;
+
+    speechSynthesis.speak(voice);
+  }
+
+  // 隱藏原本的註冊操作鍵
+
+  function wm6MemberLayout(title, message) {
+    clearInterval(typingTimer);
+
+    $("wmo-title").textContent = title;
+    $("wmo-guide").textContent = message;
+
+    $("wmo-progress").hidden = true;
+    $("wmo-next").hidden = true;
+    $("wmo-back").hidden = true;
+    $("wmo-demo").hidden = true;
+
+    $("wmo-voice").onclick = () => {
+      wm6Greeting(message);
+    };
+
+    content.replaceChildren();
+
+    error("");
+  }
+
+  // 會員功能尚未開放提示
+
+  function wm6Unavailable(name) {
+    error(
+      name + "正在準備中，暖暖會陪您慢慢探索！"
+    );
+
+    wm6Greeting(
+      name + "目前還沒有開放喔。"
+    );
+  }
+
+  // =====================================
+  // 獨立正式會員首頁
+  // =====================================
+
+  async function wm6Home() {
+    if (!wm6Member || saving) return;
+
+    const data = wm6Member;
+
+    wm6MemberLayout(
+      "我的暖伴 ♡",
+      data.display_name +
+      "，今天也要開開心心喔！"
+    );
+
+    const banner = document.createElement("div");
+
+    banner.className = "wm6-home-banner";
+
+    await wm6Avatar(banner, data);
+
+    const title = document.createElement("h2");
+
+    title.textContent =
+      "您好，" + data.display_name + "！";
+
+    const greeting = document.createElement("p");
+
+    greeting.textContent =
+      "今天也來度過溫暖的一天吧 ♡";
+
+    banner.append(title, greeting);
+
+    content.appendChild(banner);
+
+    const grid = document.createElement("div");
+
+    grid.className = "wm6-grid";
+
+    const items = [
+      ["🤝","認識新朋友","#f7d6d8"],
+      ["💬","我的聊天","#f9e5c5"],
+      ["🎨","興趣社團","#e5ebd5"],
+      ["📅","相約活動","#f8ddd2"],
+      ["📷","生活分享","#dfe9f3"],
+      ["👤","我的資料","#eae0f3"]
+    ];
+
+    items.forEach(([icon, label, color]) => {
+      const tile = document.createElement("button");
+
+      tile.type = "button";
+      tile.className = "wm6-tile";
+      tile.style.background = color;
+
+      const emoji = document.createElement("span");
+
+      emoji.textContent = icon;
+
+      const text = document.createTextNode(label);
+
+      tile.append(emoji, text);
+
+      tile.onclick = () => {
+        if (label === "我的資料") {
+          wm6EditProfile();
+        } else {
+          wm6Unavailable(label);
+        }
+      };
+
+      grid.appendChild(tile);
+    });
+
+    content.appendChild(grid);
+
+    content.appendChild(
+      button("🏠 返回會員歡迎頁", () => {
+        showMember(wm6Member);
+      })
+    );
+
+    const notice = document.createElement("p");
+
+    notice.className = "notice";
+
+    notice.textContent =
+      "目前為個人會員測試版，正式社交功能尚未開放。";
+
+    content.appendChild(notice);
+  }
+
+  // =====================================
+  // 編輯個人資料
+  // =====================================
+
+  async function wm6EditProfile() {
+    if (!wm6Member || saving) return;
+
+    const data = wm6Member;
+
+    wm6Photo = null;
+    wm6PhotoBusy = false;
+
+    wm6MemberLayout(
+      "我的個人資料",
+      "您可以在這裡修改自己的資料和照片。"
+    );
+
+    const photoBox =
+      await wm6Avatar(content, data);
+
+    const editor = document.createElement("div");
+
+    editor.className = "wm6-editor";
+
+    editor.innerHTML = `
+      <label for="wm6-name">
+        👤 我的姓名
+      </label>
+
+      <input id="wm6-name"
+        maxlength="30">
+
+      <label for="wm6-gender">
+        我的性別
+      </label>
+
+      <select id="wm6-gender">
+        <option value="male">男性</option>
+        <option value="female">女性</option>
+        <option value="other">其他</option>
+        <option value="undisclosed">不公開</option>
+      </select>
+
+      <label for="wm6-birthday">
+        🎂 出生年月日（西元）
+      </label>
+
+      <input id="wm6-birthday"
+        type="date"
+        min="1900-01-01">
+    `;
+
+    content.appendChild(editor);
+
+    $("wm6-name").value =
+      data.display_name || "";
+
+    $("wm6-gender").value =
+      data.gender || "undisclosed";
+
+    $("wm6-birthday").value =
+      data.birth_date || "";
+
+    const now = new Date();
+
+    $("wm6-birthday").max = [
+      now.getFullYear(),
+      String(now.getMonth()+1).padStart(2,"0"),
+      String(now.getDate()).padStart(2,"0")
+    ].join("-");
+
+    function selectPhoto(camera) {
+      if (saving || wm6PhotoBusy) return;
+
+      const input = document.createElement("input");
+
+      input.type = "file";
+      input.accept = "image/*";
+      input.hidden = true;
+
+      if (camera) {
+        input.setAttribute("capture","user");
+      }
+
+      input.onchange = async () => {
+        const file = input.files[0];
+
+        if (!file) {
+          input.remove();
+          return;
+        }
+
+        wm6PhotoBusy = true;
+        setLocked(true);
+
+        error("暖暖正在處理照片…");
+
+        try {
+          wm6Photo = await compressPhoto(file);
+
+          const image =
+            document.createElement("img");
+
+          image.src = wm6Photo;
+          image.alt = "新照片預覽";
+
+          photoBox.replaceChildren(image);
+
+          error("照片已選好，請按儲存。");
+
+        } catch {
+          error(
+            "無法讀取這張照片，請重新選擇。"
+          );
+
+        } finally {
+          wm6PhotoBusy = false;
+
+          input.remove();
+          setLocked(false);
+        }
+      };
+
+      content.appendChild(input);
+
+      input.click();
+    }
+
+    content.append(
+      button("📷 現在拍照", () => {
+        selectPhoto(true);
+      }),
+
+      button("🖼️ 從相簿選取", () => {
+        selectPhoto(false);
+      })
+    );
+
+    content.appendChild(
+      button("🩷 儲存我的資料", async () => {
+        if (saving || wm6PhotoBusy) return;
+
+        const display_name =
+          $("wm6-name").value.trim();
+
+        const gender =
+          $("wm6-gender").value;
+
+        const birth_date =
+          $("wm6-birthday").value;
+
+        if (!display_name) {
+          error("請輸入您的姓名。");
+          return;
+        }
+
+        if (
+          !birth_date ||
+          !$("wm6-birthday").checkValidity()
+        ) {
+          error("請選擇正確的出生年月日。");
+          return;
+        }
+
+        setLocked(true);
+
+        error("🧸 暖暖正在儲存資料…");
+
+        let newPath = null;
+        let updateAttempted = false;
+
+        try {
+          const user = await wm6VerifyUser();
+
+          const current = await readProfile(user);
+
+          if (!current?.onboarding_completed) {
+            throw new Error("PROFILE_NOT_FOUND");
+          }
+
+          let avatar_url = current.avatar_url;
+
+          if (wm6Photo) {
+            const response = await fetch(wm6Photo);
+            const blob = await response.blob();
+
+            newPath =
+              user.id + "/avatar-" +
+              crypto.randomUUID() + ".jpg";
+
+            const result = await client.storage
+              .from("warm-avatars")
+              .upload(newPath, blob, {
+                contentType: "image/jpeg",
+                upsert: false
+              });
+
+            if (result.error) {
+              throw result.error;
+            }
+
+            avatar_url = newPath;
+          }
+
+          updateAttempted = true;
+
+          const result = await client
+            .from("profiles")
+            .update({
+              display_name,
+              gender,
+              birth_date,
+              avatar_url
+            })
+            .eq("id", user.id)
+            .select(
+              "id,display_name,avatar_url,gender,birth_date,onboarding_completed"
+            )
+            .single();
+
+          if (result.error) {
+            throw result.error;
+          }
+
+          if (!result.data) {
+            throw new Error("SAVE_NOT_VERIFIED");
+          }
+
+          wm6Member = result.data;
+          wm6Photo = null;
+
+          // 新資料保存成功後才移除舊照片
+
+          if (
+            newPath &&
+            current.avatar_url &&
+            current.avatar_url !== newPath &&
+            current.avatar_url.startsWith(
+              user.id + "/"
+            )
+          ) {
+            const cleanup = await client.storage
+              .from("warm-avatars")
+              .remove([current.avatar_url]);
+
+            if (cleanup.error) {
+              console.warn(
+                "舊照片尚未清理"
+              );
+            }
+          }
+
+          await showMember(wm6Member);
+
+          error("✅ 個人資料已成功儲存！");
+
+          wm6Greeting("您的資料已經儲存好了。");
+
+        } catch (e) {
+
+          // 尚未更新資料表時才清理新照片
+
+          if (newPath && !updateAttempted) {
+            await client.storage
+              .from("warm-avatars")
+              .remove([newPath])
+              .catch(() => {});
+          }
+
+          error(
+            "資料尚未確認儲存成功，請重新確認會員資料。錯誤代碼：" +
+            String(e.code || e.name || "UNKNOWN")
+          );
+
+        } finally {
+          setLocked(false);
+        }
+      }, "primary")
+    );
+
+    content.appendChild(
+      button("‹ 返回會員中心", () => {
+        if (saving || wm6PhotoBusy) return;
+
+        wm6Photo = null;
+
+        showMember(wm6Member);
+      })
+    );
+  }
+
+  // =====================================
+  // 升級原本會員歡迎畫面
+  // =====================================
+
+  const wm6OriginalMember = showMember;
+
+  showMember = async function(data) {
+    wm6Member = data;
+
+    await wm6OriginalMember(data);
+
+    const enterButton = button(
+      "🩷 進入暖伴",
+      wm6Home,
+      "primary"
+    );
+
+    content.appendChild(enterButton);
+
+    content.appendChild(
+      button(
+        "✏️ 編輯個人資料與照片",
+        wm6EditProfile
+      )
+    );
+
+    content.appendChild(
+      button("🏠 返回歡迎頁", () => {
+        if (saving) return;
+
+        wm6Member = null;
+        wm6Photo = null;
+
+        if ("speechSynthesis" in window) {
+          speechSynthesis.cancel();
+        }
+
+        clearProfile();
+        step = 0;
+
+        $("wmo-next").hidden = false;
+        $("wmo-demo").hidden = false;
+        $("wmo-progress").hidden = false;
+        $("wmo-voice").onclick = speak;
+
+        render();
+
+        // 已有會員時，不顯示重複註冊入口
+
+        $("wmo-next").hidden = true;
+
+        error(
+          "已返回歡迎頁，登入憑證仍保留。"
+        );
+      })
+    );
+  };
+
+  // =====================================
+  // 加強出生年月日驗證
+  // =====================================
+
+  validBirthDate = function() {
+    if (!birthDate()) return false;
+
+    const y = Number(profile.year);
+    const m = Number(profile.month);
+    const d = Number(profile.day);
+
+    const date = new Date(y,m-1,d);
+
+    return (
+      y >= 1900 &&
+      date <= new Date() &&
+      date.getFullYear() === y &&
+      date.getMonth()+1 === m &&
+      date.getDate() === d
+    );
+  };
+
   render();
   restoreMember();
 
   console.log(
-    "暖伴 2.0.5 免密碼會員測試版已載入"
+    "暖伴 2.0.6 我的會員中心已載入"
   );
 
 })();
+
 
