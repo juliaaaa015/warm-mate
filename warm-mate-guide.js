@@ -1316,3 +1316,137 @@ speak();
 
   console.log("暖伴 1.4 新手引導已載入");
 })();
+
+/* 暖伴 1.6.1｜暖心星光引導 */
+(() => {
+  "use strict";
+
+  const spotlight = document.getElementById(
+    "warm-tour-spotlight"
+  );
+
+  if (!spotlight) return;
+
+  const style = document.createElement("style");
+
+  style.textContent = `
+    #warm-tour-spotlight {
+      overflow: visible !important;
+
+      border: 3px solid #ffe5a5 !important;
+      border-radius: 24px !important;
+
+      animation:
+        warm-golden-glow 2.6s ease-in-out infinite
+        !important;
+
+      pointer-events: none;
+    }
+
+    @keyframes warm-golden-glow {
+      0%, 100% {
+        border-color: #efb4c0;
+
+        box-shadow:
+          0 0 0 3px #f9dce5,
+          0 0 12px #edb4c4,
+          0 0 20px #ffdca566;
+      }
+
+      50% {
+        border-color: #ffe09b;
+
+        box-shadow:
+          0 0 0 5px #fff0c6,
+          0 0 18px #ffdf94,
+          0 0 32px #f4b9c899;
+      }
+    }
+
+    .warm-sparkle {
+      position: absolute;
+      z-index: 5;
+
+      color: #ffe4a0;
+      font-size: 29px;
+      line-height: 1;
+
+      text-shadow:
+        0 0 5px #ffffff,
+        0 0 10px #f4c978;
+
+      animation:
+        warm-star-shine 2.8s ease-in-out infinite;
+
+      pointer-events: none;
+    }
+
+    .warm-sparkle:nth-child(1) {
+      top: -15px;
+      left: -12px;
+      animation-delay: 0s;
+    }
+
+    .warm-sparkle:nth-child(2) {
+      top: -15px;
+      right: -12px;
+      animation-delay: 0.7s;
+    }
+
+    .warm-sparkle:nth-child(3) {
+      bottom: -15px;
+      left: -12px;
+      animation-delay: 1.4s;
+    }
+
+    .warm-sparkle:nth-child(4) {
+      bottom: -15px;
+      right: -12px;
+      animation-delay: 2.1s;
+    }
+
+    @keyframes warm-star-shine {
+      0%, 100% {
+        opacity: 0.55;
+        transform: scale(0.85);
+      }
+
+      50% {
+        opacity: 1;
+        transform: scale(1.15);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #warm-tour-spotlight {
+        animation: none !important;
+
+        box-shadow:
+          0 0 0 4px #ffe9b5,
+          0 0 18px #f1bdc8 !important;
+      }
+
+      .warm-sparkle {
+        animation: none !important;
+      }
+    }
+  `;
+
+  document.head.appendChild(style);
+
+  spotlight.querySelectorAll(".warm-sparkle")
+    .forEach(star => star.remove());
+
+  for (let i = 0; i < 4; i++) {
+    const star = document.createElement("span");
+
+    star.className = "warm-sparkle";
+    star.textContent = "✦";
+    star.setAttribute("aria-hidden", "true");
+
+    spotlight.appendChild(star);
+  }
+
+  console.log("暖伴 1.6.1 星光引導已載入");
+
+})();
