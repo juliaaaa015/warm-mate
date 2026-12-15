@@ -1112,3 +1112,49 @@
   );
 
 })();
+
+/* 暖伴 1.8.1｜柔和奶茶雲朵 */
+(() => {
+  const layers = document.querySelectorAll(
+    "#wm18-cloud-bg use"
+  );
+
+  if (layers.length >= 2) {
+    // 淺奶茶咖啡色打底
+    layers[0].setAttribute("fill", "#E6CDB9");
+    layers[0].setAttribute("fill-opacity", "0.65");
+
+    // 半透明天空藍
+    layers[1].setAttribute("fill", "#C3E5FF");
+    layers[1].setAttribute("fill-opacity", "0.45");
+    layers[1].setAttribute("stroke", "#8EBFE6");
+  }
+
+  const style = document.createElement("style");
+
+  style.textContent = `
+    #wm18-title {
+      color: #194D80 !important;
+      text-shadow: 0 0 5px #ffffff !important;
+    }
+
+    #wm18-text {
+      color: #233F5C !important;
+      text-shadow:
+        0 0 4px white,
+        0 0 8px white !important;
+    }
+
+    #wm18-voice {
+      color: #285581 !important;
+      text-shadow: 0 0 4px white;
+    }
+
+    #wm18-next {
+      background: #5689B5 !important;
+      color: white !important;
+    }
+  `;
+
+  document.head.appendChild(style);
+})();
