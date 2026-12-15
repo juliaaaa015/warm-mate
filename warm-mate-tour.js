@@ -1443,3 +1443,139 @@
 
   console.log("暖伴 1.8.4 霧面暖暖熊已載入");
 })();
+
+/* 暖伴 1.8.5｜暖暖熊專屬教學 */
+(() => {
+  "use strict";
+
+  const bear = document.getElementById("wm18-bear");
+  const bg = document.getElementById("wm18-cloud-bg");
+  const shape = document.getElementById("wm18-shape");
+
+  if (!bear || !bg || !shape) return;
+
+  // 統一暖暖小助手造型
+  bear.textContent = "🧸";
+
+  // 熊熊圓耳朵與圓臉輪廓
+  shape.setAttribute("d", `
+    M 62 78
+    C 12 75 5 13 53 7
+    C 87 -2 108 21 112 39
+
+    Q 160 24 208 39
+
+    C 212 21 233 -2 267 7
+    C 315 13 308 75 258 78
+
+    C 302 112 318 160 308 208
+    C 298 270 240 294 160 294
+    C 80 294 22 270 12 208
+    C 2 160 18 112 62 78
+    Z
+  `);
+
+  // 保留現在的漂亮淺藍色
+  const layers = bg.querySelectorAll("use");
+
+  if (layers.length >= 2) {
+    layers[0].setAttribute("fill", "#B7DFFF");
+    layers[0].setAttribute("fill-opacity", "0.35");
+
+    layers[1].setAttribute("fill", "#E6F5FF");
+    layers[1].setAttribute("fill-opacity", "0.20");
+    layers[1].setAttribute("stroke", "#B5DFFF");
+    layers[1].setAttribute("stroke-width", "2");
+  }
+
+  bg.style.setProperty("display", "block", "important");
+
+  const style = document.createElement("style");
+
+  style.textContent = `
+    #wm18-cloud {
+      padding: 48px 25px 30px !important;
+      width: min(290px, calc(100% - 40px))
+        !important;
+
+      background: transparent !important;
+    }
+
+    #wm18-cloud::before {
+      content: none !important;
+      display: none !important;
+    }
+
+    #wm18-cloud-bg {
+      filter:
+        drop-shadow(0 0 5px white)
+        drop-shadow(0 0 12px #ffffffaa)
+        drop-shadow(0 4px 10px #91c7ed44)
+        !important;
+    }
+
+    #wm18-bear {
+      font-size: 49px !important;
+
+      filter:
+        drop-shadow(0 0 6px white)
+        !important;
+    }
+
+    #wm18-title {
+      background: rgba(255,255,255,.88)
+        !important;
+
+      color: #194D80 !important;
+
+      border-radius: 30px;
+
+      padding: 8px 10px !important;
+
+      text-shadow: none !important;
+    }
+
+    #wm18-text {
+      background: rgba(255,255,255,.90)
+        !important;
+
+      color: #234765 !important;
+
+      border-radius: 24px;
+
+      padding: 12px !important;
+
+      text-shadow: none !important;
+    }
+
+    #wm18-voice {
+      background: rgba(255,255,255,.86)
+        !important;
+
+      color: #245985 !important;
+
+      border-radius: 24px;
+    }
+
+    #wm18-next {
+      background: #568DBB !important;
+      color: white !important;
+
+      border-radius: 30px !important;
+    }
+
+    @media (max-height: 480px) {
+      #wm18-cloud {
+        padding: 24px 20px 18px !important;
+      }
+
+      #wm18-bear {
+        font-size: 32px !important;
+      }
+    }
+  `;
+
+  document.head.appendChild(style);
+
+  console.log("暖伴 1.8.5 暖暖熊教學已載入");
+})();
