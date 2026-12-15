@@ -1158,3 +1158,49 @@
 
   document.head.appendChild(style);
 })();
+/* 暖伴 1.8.2｜更輕的藍色雲朵 */
+(() => {
+  const layers = document.querySelectorAll(
+    "#wm18-cloud-bg use"
+  );
+
+  if (layers.length >= 2) {
+    // 底層：淺霧藍
+    layers[0].setAttribute("fill", "#AFCFE8");
+    layers[0].setAttribute("fill-opacity", "0.32");
+
+    // 上層：更淡的天空藍
+    layers[1].setAttribute("fill", "#DDF1FF");
+    layers[1].setAttribute("fill-opacity", "0.22");
+    layers[1].setAttribute("stroke", "#8EBFE6");
+    layers[1].setAttribute("stroke-width", "2.2");
+  }
+
+  const style = document.createElement("style");
+
+  style.textContent = `
+    #wm18-title {
+      color: #1F4F7A !important;
+      text-shadow: 0 0 4px #ffffff !important;
+    }
+
+    #wm18-text {
+      color: #234765 !important;
+      text-shadow:
+        0 0 3px #ffffff,
+        0 0 6px #ffffff !important;
+    }
+
+    #wm18-voice {
+      color: #2B628E !important;
+      text-shadow: 0 0 4px #ffffff;
+    }
+
+    #wm18-next {
+      background: #5F93BF !important;
+      color: white !important;
+    }
+  `;
+
+  document.head.appendChild(style);
+})();
