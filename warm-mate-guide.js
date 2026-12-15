@@ -1113,7 +1113,7 @@
       }
     }
 
-    requestAnimationFrame(positionGuide);
+requestAnimationFrame(positionGuide);
 speak();
   }
 
