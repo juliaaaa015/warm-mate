@@ -1578,4 +1578,53 @@
   document.head.appendChild(style);
 
   console.log("暖伴 1.8.5 暖暖熊教學已載入");
+  
+  // 暖伴 1.9｜教學專用聊天室入口
+  window.warmChatTutorial = {
+    openRoom() {
+      if (!ready) return false;
+
+      if (!current) {
+        openRoom(people[0]);
+      }
+
+      return !room.hidden;
+    },
+
+    isReady() {
+      return ready;
+    },
+
+    isOpen() {
+      return !room.hidden && current !== null;
+    },
+
+    closeRoom() {
+      showList();
+      mic.disabled = false;
+    },
+
+    openStickers() {
+      if (!ready || !current) return false;
+
+      stickerPanel.hidden = false;
+
+      stickerToggle.setAttribute(
+        "aria-expanded", "true"
+      );
+
+      stickerToggle.textContent = "收起貼圖 ˄";
+
+      return true;
+    }
+  };
+
+  // 取消錄音後恢復麥克風按鈕
+  const originalCancelRecording = cancelRecording;
+
+  cancelRecording = function() {
+    originalCancelRecording();
+    mic.disabled = false;
+  };
+
 })();
