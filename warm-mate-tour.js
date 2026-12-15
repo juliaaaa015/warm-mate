@@ -442,3 +442,105 @@
   );
 
 })();
+
+/* 暖伴 1.6.3｜暖暖雲朵對話框 */
+(() => {
+  "use strict";
+
+  const style = document.createElement("style");
+
+  style.textContent = `
+    #warm-tour-card {
+      background: #fffaf3 !important;
+
+      border: 2px solid #eed4c9 !important;
+
+      border-radius:
+        48px 58px 46px 55px /
+        42px 48px 40px 47px !important;
+
+      padding: 16px 20px !important;
+
+      box-shadow:
+        0 5px 0 #efd8ce55,
+        0 8px 20px #80504012 !important;
+
+      text-align: center !important;
+    }
+
+    /* 移除容易誤導的尖角 */
+
+    #warm-tour-card::after,
+    #warm-tour-card::before {
+      content: none !important;
+      display: none !important;
+    }
+
+    /* 熊熊頭放在雲朵裡 */
+
+    #warm-tour-bear {
+      position: static !important;
+
+      display: block !important;
+
+      font-size: 44px !important;
+      line-height: 1.2 !important;
+
+      margin: 0 auto 5px !important;
+
+      filter: none !important;
+    }
+
+    #warm-tour-title {
+      font-size: 19px !important;
+
+      color: #a34b59 !important;
+
+      margin: 0 0 8px !important;
+
+      text-align: center !important;
+    }
+
+    #warm-tour-text {
+      font-size: 17px !important;
+      line-height: 1.55 !important;
+
+      text-align: center !important;
+
+      margin: 6px 0 !important;
+    }
+
+    #warm-tour-next {
+      border-radius: 30px !important;
+
+      background: #f3d5d6 !important;
+
+      color: #854650 !important;
+
+      min-height: 44px !important;
+    }
+
+    #warm-tour-voice {
+      font-size: 14px !important;
+
+      min-height: 44px !important;
+
+      padding: 4px !important;
+    }
+
+    @media (max-height: 480px) {
+      #warm-tour-bear {
+        font-size: 32px !important;
+      }
+
+      #warm-tour-card {
+        padding: 10px 16px !important;
+      }
+    }
+  `;
+
+  document.head.appendChild(style);
+
+  console.log("暖伴 1.6.3 雲朵教學已載入");
+
+})();
