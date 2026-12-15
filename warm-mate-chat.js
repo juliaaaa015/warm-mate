@@ -980,4 +980,52 @@
       "無法開啟聊天儲存空間，請確認瀏覽器設定後重新整理。";
   });
 
+  // 暖伴 1.9｜教學專用聊天室入口
+  window.warmChatTutorial = {
+    openRoom() {
+      if (!ready) return false;
+
+      if (!current) {
+        openRoom(people[0]);
+      }
+
+      return !room.hidden;
+    },
+
+    isReady() {
+      return ready;
+    },
+
+    isOpen() {
+      return !room.hidden && current !== null;
+    },
+
+    closeRoom() {
+      showList();
+      mic.disabled = false;
+    },
+
+    openStickers() {
+      if (!ready || !current) return false;
+
+      stickerPanel.hidden = false;
+
+      stickerToggle.setAttribute(
+        "aria-expanded", "true"
+      );
+
+      stickerToggle.textContent = "收起貼圖 ˄";
+
+      return true;
+    }
+  };
+
+  // 取消錄音後恢復麥克風按鈕
+  const originalCancelRecording = cancelRecording;
+
+  cancelRecording = function() {
+    originalCancelRecording();
+    mic.disabled = false;
+  };
+
 })();
