@@ -912,10 +912,372 @@
     demoEnter();
   };
 
+  // ===================================
+  // 暖伴 2.0.5 免密碼會員測試
+  // ===================================
+
+  const client = window.supabase.createClient(
+    "https://lbldcvztgdzwrdnglzyc.supabase.co",
+    "sb_publishable_Ux_ROGdKyRBneN9idsp40g_hb8gMSXP",
+    {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: false,
+        storageKey: "warm-mate-device-v205"
+      }
+    }
+  );
+
+  let saving = false;
+
+  function setLocked(value) {
+    saving = value;
+
+    panel.querySelectorAll("button, input, select")
+      .forEach(el => {
+        el.disabled = value;
+      });
+  }
+
+  async function getDeviceUser(create = false) {
+    const sessionResult =
+      await client.auth.getSession();
+
+    if (sessionResult.error) {
+      throw sessionResult.error;
+    }
+
+    if (!sessionResult.data.session) {
+      if (!create) return null;
+
+      const result =
+        await client.auth.signInAnonymously();
+
+      if (result.error) throw result.error;
+    }
+
+    const result = await client.auth.getUser();
+
+    if (result.error) throw result.error;
+
+    const user = result.data.user;
+
+    if (!user || !user.is_anonymous) {
+      throw new Error("invalid_device_session");
+    }
+
+    return user;
+  }
+
+  async function readProfile(user) {
+    const { data, error } = await client
+      .from("profiles")
+      .select(
+        "id,display_name,avatar_url,gender,birth_date,onboarding_completed"
+      )
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    return data;
+  }
+
+  async function saveProfileToCloud() {
+    const user = await getDeviceUser(true);
+
+    const existing = await readProfile(user);
+
+    // 不覆蓋已完成的會員資料
+
+    if (existing?.onboarding_completed) {
+      return existing;
+    }
+
+    let avatarPath = null;
+
+    if (profile.photo) {
+      const response = await fetch(profile.photo);
+      const blob = await response.blob();
+
+      avatarPath = user.id + "/avatar.jpg";
+
+      const upload = await client.storage
+        .from("warm-avatars")
+        .upload(avatarPath, blob, {
+          contentType: "image/jpeg",
+          upsert: true
+        });
+
+      if (upload.error) throw upload.error;
+    }
+
+    const values = {
+      display_name: profile.name.trim(),
+      avatar_url: avatarPath,
+      gender: profile.gender,
+      birth_date: birthDate(),
+      onboarding_completed: true
+    };
+
+    let result;
+
+    if (existing) {
+      result = await client
+        .from("profiles")
+        .update(values)
+        .eq("id", user.id)
+        .select("id")
+        .single();
+
+    } else {
+      result = await client
+        .from("profiles")
+        .insert({
+          id: user.id,
+          ...values
+        })
+        .select("id")
+        .single();
+    }
+
+    if (result.error) throw result.error;
+
+    return await readProfile(user);
+  }
+
+  // ===================================
+  // 顯示自己的會員照片與姓名
+  // ===================================
+
+  async function showMember(data) {
+    clearProfile();
+
+    clearInterval(typingTimer);
+
+    $("wmo-title").textContent =
+      "歡迎回來 ♡";
+
+    $("wmo-guide").textContent =
+      data.display_name + "，暖暖很高興見到您！";
+
+    $("wmo-progress").hidden = true;
+
+    content.replaceChildren();
+
+    const photoBox =
+      document.createElement("div");
+
+    photoBox.className = "wmo-photo";
+    photoBox.textContent = "🧸";
+
+    content.appendChild(photoBox);
+
+    if (data.avatar_url) {
+      const result = await client.storage
+        .from("warm-avatars")
+        .createSignedUrl(
+          data.avatar_url,
+          300
+        );
+
+      if (!result.error) {
+        const image =
+          document.createElement("img");
+
+        image.src = result.data.signedUrl;
+        image.alt = "您的會員照片";
+
+        photoBox.replaceChildren(image);
+      }
+    }
+
+    const name =
+      document.createElement("h2");
+
+    name.textContent = data.display_name;
+
+    content.appendChild(name);
+
+    const notice =
+      document.createElement("p");
+
+    notice.className = "notice";
+
+    notice.textContent =
+      "🔒 個人裝置會員測試版，您的資料已保存。正式交友功能尚未開放。";
+
+    content.appendChild(notice);
+
+    $("wmo-next").hidden = true;
+    $("wmo-back").hidden = true;
+    $("wmo-demo").hidden = true;
+
+    $("wmo-voice").onclick = () => {
+      if (!("speechSynthesis" in window)) return;
+
+      speechSynthesis.cancel();
+
+      const voice =
+        new SpeechSynthesisUtterance(
+          data.display_name +
+          "，歡迎回到暖伴！"
+        );
+
+      voice.lang = "zh-TW";
+      voice.rate = 0.85;
+
+      speechSynthesis.speak(voice);
+    };
+
+    content.appendChild(
+      button("🔄 重新確認會員資料", () => {
+        location.reload();
+      })
+    );
+
+    error("");
+  }
+
+  // ===================================
+  // 保留原本四步驟註冊介面
+  // ===================================
+
+  const previousRender = render;
+
+  render = function() {
+    previousRender();
+
+    if (step === 0) {
+      const memberButton =
+        content.querySelector("button");
+
+      if (memberButton) {
+        memberButton.onclick = async () => {
+          if (saving) return;
+
+          setLocked(true);
+
+          try {
+            const user =
+              await getDeviceUser(false);
+
+            const data = user
+              ? await readProfile(user)
+              : null;
+
+            if (data?.onboarding_completed) {
+              await showMember(data);
+            } else {
+              error(
+                "此裝置沒有已完成的會員資料，請勿重複註冊原有帳號。"
+              );
+            }
+
+          } catch (e) {
+            error(
+              "無法讀取會員資料，請確認網路或尋求協助。"
+            );
+
+            console.warn(
+              "Warm Mate:",
+              e.code || e.name
+            );
+
+          } finally {
+            setLocked(false);
+          }
+        };
+      }
+    }
+
+    if (step === 5) {
+      const notice =
+        content.querySelector(".notice");
+
+      if (notice) {
+        notice.textContent =
+          "🔒 確認後將保存測試會員資料。請只使用虛構姓名、生日及測試照片。";
+      }
+
+      $("wmo-next").textContent =
+        "建立測試會員 ♡";
+    }
+  };
+
+  const previousNext =
+    $("wmo-next").onclick;
+
+  $("wmo-next").onclick = async () => {
+    if (saving) return;
+
+    if (step !== 5) {
+      previousNext();
+      return;
+    }
+
+    setLocked(true);
+
+    error("🧸 暖暖正在保存您的資料…");
+
+    try {
+      const data =
+        await saveProfileToCloud();
+
+      if (!data?.onboarding_completed) {
+        throw new Error("save_not_verified");
+      }
+
+      await showMember(data);
+
+    } catch (e) {
+      error(
+        "資料保存未完成，請確認網路後再試。錯誤代碼：" +
+        String(e.code || e.name || "UNKNOWN")
+      );
+
+    } finally {
+      setLocked(false);
+    }
+  };
+
+  // ===================================
+  // 重新開啟網站時確認登入狀態
+  // ===================================
+
+  async function restoreMember() {
+    setLocked(true);
+
+    try {
+      const user =
+        await getDeviceUser(false);
+
+      if (!user) return;
+
+      const data =
+        await readProfile(user);
+
+      if (data?.onboarding_completed) {
+        await showMember(data);
+      }
+
+    } catch (e) {
+      error(
+        "暫時無法確認會員資料，請重新整理。"
+      );
+
+    } finally {
+      setLocked(false);
+    }
+  }
+
   render();
+  restoreMember();
 
   console.log(
-    "暖伴 2.0.4 銀髮註冊介面已載入"
+    "暖伴 2.0.5 免密碼會員測試版已載入"
   );
 
 })();
+
