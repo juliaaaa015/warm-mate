@@ -3,8 +3,8 @@
 (() => {
   "use strict";
 
-  const URL =
-    "https://lbldcvztgdzwrddnglzyc.supabase.co";
+const URL =
+  "https://lbldcvztgdzwrdnglzyc.supabase.co";
 
   const KEY =
     "sb_publishable_Ux_ROGdKyRBneN9idsp40g_hb8gMSXP";
