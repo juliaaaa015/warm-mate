@@ -1064,11 +1064,9 @@
 
     clearInterval(typingTimer);
 
-    $("wmo-title").textContent =
-      "歡迎回來 ♡";
-
-    $("wmo-guide").textContent =
-      data.display_name + "，暖暖很高興見到您！";
+    wm12GreetingVisible(false);
+    $("wmo-title").textContent = "";
+    $("wmo-guide").textContent = "";
 
     $("wmo-progress").hidden = true;
 
@@ -1122,22 +1120,7 @@
     $("wmo-back").hidden = true;
     $("wmo-demo").hidden = true;
 
-    $("wmo-voice").onclick = () => {
-      if (!("speechSynthesis" in window)) return;
-
-      speechSynthesis.cancel();
-
-      const voice =
-        new SpeechSynthesisUtterance(
-          data.display_name +
-          "，歡迎回到暖伴！"
-        );
-
-      voice.lang = "zh-TW";
-      voice.rate = 0.85;
-
-      speechSynthesis.speak(voice);
-    };
+    $("wmo-voice").onclick = null;
 
     content.appendChild(
       button("🔄 重新確認會員資料", () => {
@@ -1157,6 +1140,7 @@
   render = function() {
     wm12GreetingVisible(true);
     panel.classList.remove("wm11-wide","wm12-compact-member");
+    $("wmo-voice").onclick = speak;
     previousRender();
 
     if (step === 0) {
@@ -2070,7 +2054,7 @@
   restoreMember();
 
   console.log(
-    "暖伴 2.1.2.2 精簡會員中心已載入"
+    "暖伴 2.1.2.3 精簡會員中心已載入"
   );
 
 })();
