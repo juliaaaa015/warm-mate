@@ -171,3 +171,78 @@ body::after {
     animation: none !important;
   }
 }
+
+/* 暖伴 2.1.0｜草莓奶油全站樣式（僅外觀） */
+:root {
+  --pink:#f8dce6; --rose:#a33f60; --cream:#fff7f0;
+  --white:#fffdfb; --text:#573843;
+}
+#login.wm9-mode {padding:12px 12px 56px!important}
+#wm9-cover {
+  max-width:660px!important;
+  padding:clamp(26px,5vw,44px) clamp(24px,5vw,48px) 32px!important;
+  background:linear-gradient(145deg,#fff7f8,#fff0f3)!important;
+  box-shadow:0 8px 28px #bd70921a!important;
+}
+#wm9-cover::before {
+  border-width:clamp(25px,5vw,46px)!important;
+  border-radius:30px;
+  opacity:.94;
+}
+#wm9-cover::after {inset:25px!important;opacity:.24!important}
+#wm9-cover .wm9-logo {width:min(70%,245px)!important;margin:0 auto 3px!important}
+#wm9-cover .wm9-tag {font-size:clamp(16px,2.4vw,20px)!important;padding:5px 14px!important;margin:3px auto!important}
+#wm9-cover .wm9-hero {width:min(92%,325px)!important;margin:2px auto 0!important}
+#login #wm9-cover .wm9-title {font-size:clamp(24px,4vw,34px)!important;margin-bottom:6px!important}
+#wm9-cover .wm9-sub {margin-bottom:12px!important}
+#login #wm9-cover .wm9-button {min-height:76px!important;font-size:clamp(17px,2.8vw,23px)!important}
+#wm9-cover .wm9-button:disabled {opacity:.65}
+#wm9-cover .wm9-grid {gap:10px}
+#wm-onboarding {
+  width:min(100%,560px);
+  max-width:560px!important;
+  background:linear-gradient(150deg,#fffdfb,#fff2f6)!important;
+  border:5px solid #fff!important;
+  outline:1px dashed #e4a9bd;
+  outline-offset:-12px;
+  padding:30px clamp(18px,4vw,30px)!important;
+  box-shadow:0 8px 26px #c67b9826,inset 0 0 0 5px #f9dce6!important;
+}
+#wm-onboarding h2 {color:#963b58!important}
+#wm-onboarding .wmo-photo {border:5px solid #fff!important;box-shadow:0 0 0 2px #e8a9bd,0 4px 14px #be73962b!important}
+#wm-onboarding #wmo-guide {background:#e6f2ff!important;color:#244968!important;border-color:#c4dff3!important}
+#wm-onboarding .wmo-summary,#wm-onboarding .wm6-editor {
+  background:#fff5f1!important;border:1px dashed #e8b2c4;
+  border-radius:24px!important;min-width:0;
+}
+#wm-onboarding input:not([type=file]),#wm-onboarding select {max-width:100%;min-width:0;background:#fffdfb!important;border-color:#dcb4c2!important}
+#wm-onboarding .wmo-date {grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr)}
+#wm-onboarding .wmo-choice.selected {background:#f4cedd!important;border-color:#a84768!important}
+#wm-onboarding .wm6-home-banner,#app .hero {
+  background:linear-gradient(135deg,#f9dce7,#fff0dc)!important;
+  border:3px solid white;box-shadow:0 4px 16px #bf779322;
+}
+#wm-onboarding .wm6-tile,#app .tile {
+  position:relative;min-width:0;color:#663746!important;
+  outline:1px dashed #b97790;outline-offset:-8px;
+  border-radius:25px!important;
+}
+#app .tile:nth-child(1),#wm-onboarding .wm6-tile:nth-child(1){background:#f9dce7!important}
+#app .tile:nth-child(2),#wm-onboarding .wm6-tile:nth-child(2){background:#fff0d9!important}
+#app .tile:nth-child(3),#wm-onboarding .wm6-tile:nth-child(3){background:#e6f1df!important}
+#app .tile:nth-child(4),#wm-onboarding .wm6-tile:nth-child(4){background:#fbe0d7!important}
+#app .tile:nth-child(5),#wm-onboarding .wm6-tile:nth-child(5){background:#e1eef9!important}
+#app .tile:nth-child(6),#wm-onboarding .wm6-tile:nth-child(6){background:#eee4f9!important}
+#app header,#app nav {background:#fff4f7;border-color:#efc3d3}
+#app .card {border:1px solid #edc5d3;background:#fffdfb}
+#app .brand,#app h2 {color:#963b58}
+#login button:focus-visible,#app button:focus-visible,#login select:focus-visible {outline:3px solid #853747!important;outline-offset:2px}
+@media(max-width:430px){
+  #wm9-cover {padding:30px 25px 38px!important}
+  #wm9-cover .wm9-hero {width:min(94%,260px)!important}
+  #login #wm9-cover .wm9-button {min-height:84px!important}
+  #wm-onboarding {padding:26px 18px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #wm9-cover::after,body::before,body::after {animation:none!important}
+}
