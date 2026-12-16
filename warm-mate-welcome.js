@@ -1,4 +1,4 @@
-/* 暖伴 2.0.9｜草莓奶油封面：替換 2.0.8 welcome.js */
+/* 暖伴 2.1.0.1｜草莓奶油封面細修 */
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -35,7 +35,7 @@
   `;
   document.head.appendChild(style);
   const cover=document.createElement('section');cover.id='wm9-cover';cover.hidden=true;
-  cover.innerHTML=`<img class="wm9-logo" alt="暖伴 Warm Mate"><div class="wm9-tag">銀髮社交陪伴平台</div><img class="wm9-hero" alt="阿公阿嬤在愛心蕾絲相框中溫馨抱抱"><h2 class="wm9-title">♡ 暖伴歡迎您 ♡</h2><p class="wm9-sub">暖伴陪您更方便、更安心的生活 ♡</p><div class="wm9-grid"><button type="button" id="wm9-start" class="wm9-button wm9-pink"><span class="wm9-icon" aria-hidden="true">💗</span>第一次使用</button><button type="button" id="wm9-member" class="wm9-button wm9-mint"><span class="wm9-icon" aria-hidden="true">👥</span>我已經是會員</button><button type="button" id="wm9-demo" class="wm9-button wm9-lilac"><span class="wm9-icon" aria-hidden="true">▶️</span>體驗展示版</button><button type="button" id="wm9-profile" class="wm9-button wm9-blue"><span class="wm9-icon" aria-hidden="true">🪪</span>我的資料</button></div><p id="wm9-status" role="status"></p><p class="wm9-note">測試版・請使用虛構資料</p>`;
+  cover.innerHTML=`<img class="wm9-logo" alt="暖伴 Warm Mate"><div class="wm9-tag">銀髮社交陪伴平台</div><div class="wm10-art"><img class="wm9-hero" alt="阿公阿嬤在愛心蕾絲相框中溫馨抱抱"><span class="wm10-berry left" aria-hidden="true"></span><span class="wm10-berry right" aria-hidden="true"></span></div><h2 class="wm9-title">♡ 暖伴歡迎您 ♡</h2><p class="wm9-sub">暖伴陪您更方便、更安心的生活 ♡</p><div class="wm9-grid"><button type="button" id="wm9-start" class="wm9-button wm9-pink"><span class="wm9-icon" aria-hidden="true">💗</span>第一次使用</button><button type="button" id="wm9-member" class="wm9-button wm9-mint"><span class="wm9-icon" aria-hidden="true">👥</span>我已經是會員</button><button type="button" id="wm9-demo" class="wm9-button wm9-lilac"><span class="wm9-icon" aria-hidden="true">▶️</span>體驗展示版</button><button type="button" id="wm9-profile" class="wm9-button wm9-blue"><span class="wm9-icon" aria-hidden="true">🪪</span>我的資料</button></div><p id="wm9-status" role="status"></p><p class="wm9-note">測試版・請使用虛構資料</p>`;
   cover.querySelector('.wm9-logo').src=logo;cover.querySelector('.wm9-hero').src=art;
   login.prepend(cover);login.classList.add('wm9-mode');
   const find = text => Array.from(panel.querySelectorAll('button')).find(b=>b.textContent.includes(text));
@@ -59,5 +59,5 @@
   $('wm9-demo').onclick=()=>{openProfile=false;const b=$('wmo-demo');if(b&&!b.disabled)b.click();};
   $('wm9-profile').onclick=()=>{const b=find('我已經是會員');if(b&&!b.disabled){openProfile=true;b.click();}};
   const observer=new MutationObserver(sync);observer.observe(panel,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden','disabled']});observer.observe(login,{attributes:true,attributeFilter:['style']});sync();
-  console.log('暖伴 2.0.9 草莓奶油封面已載入');
+  console.log('暖伴 2.1.0.1 草莓奶油封面已載入');
 })();
