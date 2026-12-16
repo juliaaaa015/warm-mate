@@ -1147,7 +1147,7 @@
   const previousRender = render;
 
   render = function() {
-    panel.classList.remove("wm11-wide");
+    panel.classList.remove("wm11-wide","wm12-compact-member");
     previousRender();
 
     if (step === 0) {
@@ -1428,7 +1428,7 @@
   // 隱藏原本的註冊操作鍵
 
   function wm6MemberLayout(title, message) {
-    panel.classList.remove("wm11-wide");
+    panel.classList.remove("wm11-wide","wm12-compact-member");
     clearInterval(typingTimer);
 
     $("wmo-title").textContent = title;
@@ -1518,6 +1518,16 @@
       #login #wm-onboarding.wm11-wide .wm6-tile {font-size:17px}}
   `;
   document.head.appendChild(wm11Style);
+  const compactMemberStyle = document.createElement("style");
+  compactMemberStyle.textContent = `
+    #wm-onboarding.wm12-compact-member > .wmo-bear,
+    #wm-onboarding.wm12-compact-member > #wmo-title,
+    #wm-onboarding.wm12-compact-member > #wmo-guide,
+    #wm-onboarding.wm12-compact-member > #wmo-voice {display:none!important}
+    #wm-onboarding.wm12-compact-member #wmo-content {margin:4px 0 14px}
+    #wm-onboarding.wm12-compact-member #wmo-content > .wmo-photo {margin:8px auto 14px}
+  `;
+  document.head.appendChild(compactMemberStyle);
 
   function wm11Scroll() {
     window.scrollTo(0,0);
@@ -1971,6 +1981,7 @@
 
   showMember = async function(data) {
     panel.classList.remove("wm11-wide");
+    panel.classList.add("wm12-compact-member");
     wm6Member = data;
 
     await wm6OriginalMember(data);
@@ -2048,7 +2059,7 @@
   restoreMember();
 
   console.log(
-    "暖伴 2.1.2 個人資料友善版已載入"
+    "暖伴 2.1.2.1 精簡會員中心已載入"
   );
 
 })();
