@@ -1147,6 +1147,7 @@
   const previousRender = render;
 
   render = function() {
+    panel.classList.remove("wm11-wide");
     previousRender();
 
     if (step === 0) {
@@ -1427,6 +1428,7 @@
   // 隱藏原本的註冊操作鍵
 
   function wm6MemberLayout(title, message) {
+    panel.classList.remove("wm11-wide");
     clearInterval(typingTimer);
 
     $("wmo-title").textContent = title;
@@ -1462,92 +1464,160 @@
   // 獨立正式會員首頁
   // =====================================
 
+
+  // 暖伴 2.1.1：獨立會員首頁及功能導覽（社交功能仍未開放）
+  const wm11Items = [
+    ["🤝","認識新朋友","朋友","未來可在這裡認識新朋友，並管理自己的好友。"],
+    ["💬","我的聊天","聊天","未來可在這裡與已加入的好友聊天。"],
+    ["🎨","興趣社團","社團","未來可在這裡探索自己喜歡的興趣社團。"],
+    ["📅","相約活動","活動","未來可在這裡查看活動與報名資訊。"],
+    ["📷","生活分享","分享","未來可在這裡分享生活點滴。"],
+    ["👤","我的資料","我的","您可以查看及修改自己的會員資料。"]
+  ];
+  const wm11Style = document.createElement("style");
+  wm11Style.textContent = `
+    #wm-onboarding.wm11-wide {
+      width:100%!important;max-width:1050px!important;
+      padding:20px clamp(14px,3vw,32px) 12px!important;
+      margin:18px auto 0!important;border-radius:30px!important;
+    }
+    #wm-onboarding.wm11-wide>.wmo-bear,
+    #wm-onboarding.wm11-wide>#wmo-title,
+    #wm-onboarding.wm11-wide>#wmo-guide,
+    #wm-onboarding.wm11-wide>#wmo-voice {display:none!important}
+    #wm-onboarding.wm11-wide::after {display:none}
+    #wm-onboarding.wm11-wide #wmo-content {margin:0}
+    .wm11-brand {display:flex;align-items:center;justify-content:space-between;gap:10px;
+      padding:4px 3px 10px;border-bottom:2px dotted #edb8ca;text-align:left}
+    .wm11-brand strong {font-size:26px;color:#963b58}
+    .wm11-brand small {display:block;font-size:14px;color:#78535f}
+    #login .wm11-brand button {width:auto;max-width:none;margin:0;font-size:16px;min-height:48px;padding:8px 12px}
+    #wm-onboarding .wm11-banner {display:flex;align-items:center;gap:18px;text-align:left;padding:16px;margin:14px 0!important}
+    #wm-onboarding .wm11-banner .wmo-photo {width:86px;height:86px;font-size:48px;flex:none;margin:0}
+    .wm11-banner h2 {font-size:clamp(20px,3vw,28px)!important;overflow-wrap:anywhere}
+    .wm11-banner p {margin:6px 0;line-height:1.5}
+    .wm11-banner-text {min-width:0;flex:1}
+    #wm-onboarding.wm11-wide .wm6-grid {gap:12px;margin:14px 0;grid-template-columns:repeat(2,minmax(0,1fr))}
+    #login #wm-onboarding.wm11-wide .wm6-tile {max-width:none;min-height:112px;font-size:20px}
+    #wm-onboarding .wm11-nav {position:sticky;bottom:0;z-index:12;display:grid;
+      grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;
+      padding:8px 4px calc(8px + env(safe-area-inset-bottom));background:#fff7fa;
+      border:1px solid #edc0d0;border-radius:22px;box-shadow:0 -4px 14px #ac52751a}
+    #login #wm-onboarding .wm11-nav button {margin:0;max-width:none;min-width:0;min-height:60px;
+      font-size:16px;padding:5px 2px;background:transparent;color:#754353}
+    #login #wm-onboarding .wm11-nav button[aria-current="page"] {background:#f5d5e2;color:#87304f;font-weight:bold}
+    .wm11-nav span {display:block;font-size:24px}
+    .wm11-feature {padding:24px 12px;min-height:200px;display:grid;align-content:center;justify-items:center}
+    .wm11-feature-icon {font-size:58px}
+    .wm11-feature p {max-width:42ch;line-height:1.7}
+    .wm11-feature .notice {font-weight:bold}
+    #login #wm-onboarding .wm11-return {max-width:none;font-size:18px;margin:12px auto}
+    @media(min-width:700px){#wm-onboarding.wm11-wide .wm6-grid {grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:380px){#wm-onboarding .wm11-banner {gap:10px;padding:10px}
+      #wm-onboarding .wm11-banner .wmo-photo {width:64px;height:64px;font-size:38px}
+      #login #wm-onboarding.wm11-wide .wm6-tile {font-size:17px}}
+  `;
+  document.head.appendChild(wm11Style);
+
+  function wm11Scroll() {
+    window.scrollTo(0,0);
+  }
+
+  function wm11Header(message) {
+    const header = document.createElement("div");
+    header.className = "wm11-brand";
+    const brand = document.createElement("div");
+    const title = document.createElement("strong");
+    title.textContent = "♡ 暖伴";
+    const sub = document.createElement("small");
+    sub.textContent = "Warm Mate・會員測試版";
+    brand.append(title,sub);
+    header.append(brand,button("🧸 聽暖暖說話",()=>wm6Greeting(message)));
+    content.appendChild(header);
+  }
+
+  function wm11Nav(active) {
+    const nav = document.createElement("div");
+    nav.className = "wm11-nav";
+    nav.setAttribute("role","navigation");
+    nav.setAttribute("aria-label","會員功能導覽");
+    [["🏠","首頁",-1],["🤝","朋友",0],["💬","聊天",1],["👤","我的",5]].forEach(([icon,label,i])=>{
+      const b = button("",()=>wm11Go(i));
+      const s = document.createElement("span");
+      s.textContent=icon;
+      s.setAttribute("aria-hidden","true");
+      b.append(s,document.createTextNode(label));
+      if(active===i)b.setAttribute("aria-current","page");
+      nav.appendChild(b);
+    });
+    content.appendChild(nav);
+  }
+
+  function wm11Go(i) {
+    if (!wm6Member || saving) return;
+    if (i===-1) {wm6Home();return;}
+    if (i===5) {wm6EditProfile();wm11Scroll();return;}
+    const [icon,label,short,description]=wm11Items[i];
+    const message=label+"目前尚未開放。您可以返回首頁繼續探索。";
+    wm6MemberLayout(label,message);
+    panel.classList.add("wm11-wide");
+    wm11Header(message);
+    const box=document.createElement("section");
+    box.className="wm11-feature card";
+    const pic=document.createElement("div");
+    pic.className="wm11-feature-icon";
+    pic.textContent=icon;
+    pic.setAttribute("aria-hidden","true");
+    const heading=document.createElement("h2");
+    heading.textContent=label;
+    const info=document.createElement("p");
+    info.textContent=description;
+    const notice=document.createElement("p");
+    notice.className="notice";
+    notice.textContent="此功能尚未開放，不會傳送訊息、建立好友或公開任何會員資料。";
+    box.append(pic,heading,info,notice);
+    content.append(box,button("🏠 返回首頁",wm6Home,"primary wm11-return"));
+    wm11Nav(i);
+    wm11Scroll();
+  }
+
   async function wm6Home() {
     if (!wm6Member || saving) return;
-
-    const data = wm6Member;
-
-    wm6MemberLayout(
-      "我的暖伴 ♡",
-      data.display_name +
-      "，今天也要開開心心喔！"
-    );
-
-    const banner = document.createElement("div");
-
-    banner.className = "wm6-home-banner";
-
-    await wm6Avatar(banner, data);
-
-    const title = document.createElement("h2");
-
-    title.textContent =
-      "您好，" + data.display_name + "！";
-
-    const greeting = document.createElement("p");
-
-    greeting.textContent =
-      "今天也來度過溫暖的一天吧 ♡";
-
-    banner.append(title, greeting);
-
+    const data=wm6Member;
+    const message=data.display_name+"，歡迎回到暖伴！今天也來度過溫暖的一天吧。";
+    wm6MemberLayout("我的暖伴 ♡",message);
+    panel.classList.add("wm11-wide");
+    wm11Header(message);
+    const banner=document.createElement("div");
+    banner.className="wm6-home-banner wm11-banner";
+    const avatarArea=document.createElement("div");
+    const words=document.createElement("div");
+    words.className="wm11-banner-text";
+    const title=document.createElement("h2");
+    title.textContent="您好，"+data.display_name+"！";
+    const greeting=document.createElement("p");
+    greeting.textContent="今天也來度過溫暖的一天吧 ♡";
+    words.append(title,greeting);
+    banner.append(avatarArea,words);
     content.appendChild(banner);
-
-    const grid = document.createElement("div");
-
-    grid.className = "wm6-grid";
-
-    const items = [
-      ["🤝","認識新朋友","#f7d6d8"],
-      ["💬","我的聊天","#f9e5c5"],
-      ["🎨","興趣社團","#e5ebd5"],
-      ["📅","相約活動","#f8ddd2"],
-      ["📷","生活分享","#dfe9f3"],
-      ["👤","我的資料","#eae0f3"]
-    ];
-
-    items.forEach(([icon, label, color]) => {
-      const tile = document.createElement("button");
-
-      tile.type = "button";
-      tile.className = "wm6-tile";
-      tile.style.background = color;
-
-      const emoji = document.createElement("span");
-
-      emoji.textContent = icon;
-
-      const text = document.createTextNode(label);
-
-      tile.append(emoji, text);
-
-      tile.onclick = () => {
-        if (label === "我的資料") {
-          wm6EditProfile();
-        } else {
-          wm6Unavailable(label);
-        }
-      };
-
+    void wm6Avatar(avatarArea,data);
+    const grid=document.createElement("div");
+    grid.className="wm6-grid";
+    wm11Items.forEach(([icon,label],i)=>{
+      const tile=button("",()=>wm11Go(i),"wm6-tile");
+      const emoji=document.createElement("span");
+      emoji.textContent=icon;
+      emoji.setAttribute("aria-hidden","true");
+      tile.append(emoji,document.createTextNode(label));
       grid.appendChild(tile);
     });
-
     content.appendChild(grid);
-
-    content.appendChild(
-      button("🏠 返回會員歡迎頁", () => {
-        showMember(wm6Member);
-      })
-    );
-
-    const notice = document.createElement("p");
-
-    notice.className = "notice";
-
-    notice.textContent =
-      "目前為個人會員測試版，正式社交功能尚未開放。";
-
-    content.appendChild(notice);
+    const notice=document.createElement("p");
+    notice.className="notice";
+    notice.textContent="🌷 會員測試版：可編輯自己的資料，其餘社交功能尚未開放。";
+    content.append(notice,button("‹ 返回會員中心",()=>{if(!saving)showMember(wm6Member);},"secondary wm11-return"));
+    wm11Nav(-1);
+    wm11Scroll();
   }
 
   // =====================================
@@ -1848,6 +1918,7 @@
   const wm6OriginalMember = showMember;
 
   showMember = async function(data) {
+    panel.classList.remove("wm11-wide");
     wm6Member = data;
 
     await wm6OriginalMember(data);
@@ -1925,7 +1996,7 @@
   restoreMember();
 
   console.log(
-    "暖伴 2.0.6 我的會員中心已載入"
+    "暖伴 2.1.1 我的會員首頁已載入"
   );
 
 })();
