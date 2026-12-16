@@ -1631,14 +1631,17 @@
 
     wm6Photo = null;
     wm6PhotoBusy = false;
+    let resetAvatar = false;
 
     wm6MemberLayout(
       "我的個人資料",
       "您可以在這裡修改自己的資料和照片。"
     );
 
-    const photoBox =
-      await wm6Avatar(content, data);
+    setLocked(true);
+    let photoBox;
+    try { photoBox = await wm6Avatar(content, data); }
+    finally { setLocked(false); }
 
     const editor = document.createElement("div");
 
@@ -1663,13 +1666,11 @@
         <option value="undisclosed">不公開</option>
       </select>
 
-      <label for="wm6-birthday">
-        🎂 出生年月日（西元）
-      </label>
-
-      <input id="wm6-birthday"
-        type="date"
-        min="1900-01-01">
+      <fieldset style="border:0;padding:0;margin:18px 0 0;min-width:0">
+        <legend style="font-weight:bold">🎂 出生年月日</legend>
+        <div class="wmo-calendar" id="wm12-calendar"></div>
+        <div class="wmo-date" id="wm12-date"></div>
+      </fieldset>
     `;
 
     content.appendChild(editor);
@@ -1680,16 +1681,60 @@
     $("wm6-gender").value =
       data.gender || "undisclosed";
 
-    $("wm6-birthday").value =
-      data.birth_date || "";
-
     const now = new Date();
-
-    $("wm6-birthday").max = [
-      now.getFullYear(),
-      String(now.getMonth()+1).padStart(2,"0"),
-      String(now.getDate()).padStart(2,"0")
-    ].join("-");
+    const initial = (data.birth_date || "").split("-");
+    let y = initial[0] || "", m = String(Number(initial[1]) || ""), d = String(Number(initial[2]) || "");
+    let calendarMode = Number(y) && Number(y) < 1912 ? "ad" : "roc";
+    const year = dateSelect("年份","wm12-year");
+    const month = dateSelect("月份","wm12-month");
+    const day = dateSelect("日期","wm12-day");
+    $("wm12-date").append(year.wrap,month.wrap,day.wrap);
+    for(let i=1;i<=12;i++) addOption(month.select,i,i+"月");
+    month.select.value=m;
+    function updateDays(){
+      day.select.replaceChildren();
+      addOption(day.select,"","日期");
+      const count=y&&m?new Date(Number(y),Number(m),0).getDate():31;
+      for(let i=1;i<=count;i++)addOption(day.select,i,i+"日");
+      if(Number(d)>count)d="";
+      day.select.value=d;
+    }
+    function updateYears(){
+      year.select.replaceChildren();
+      addOption(year.select,"","年份");
+      for(let i=now.getFullYear();i>=1900;i--){
+        const label=calendarMode==="ad"?i+"年":i>=1912?(i-1911)+"年":"民前"+(1912-i)+"年";
+        addOption(year.select,i,label);
+      }
+      year.select.value=y;
+    }
+    const modes=[["roc","民國"],["ad","西元"]];
+    const modeButtons=modes.map(([value,label])=>{
+      const el=button(label,()=>{
+        calendarMode=value;
+        updateYears();
+        refreshMode();
+      },"wmo-choice");
+      $("wm12-calendar").appendChild(el);
+      return [value,el];
+    });
+    function refreshMode(){
+      modeButtons.forEach(([value,el])=>{
+        el.classList.toggle("selected",value===calendarMode);
+        el.setAttribute("aria-pressed",String(value===calendarMode));
+      });
+    }
+    year.select.onchange=()=>{y=year.select.value;updateDays();};
+    month.select.onchange=()=>{m=month.select.value;updateDays();};
+    day.select.onchange=()=>{d=day.select.value;};
+    updateYears();updateDays();refreshMode();
+    function editorBirthDate(){
+      if(!y||!m||!d)return "";
+      const date=new Date(Number(y),Number(m)-1,Number(d));
+      if(Number(y)<1900||date>new Date()||date.getFullYear()!==Number(y)||date.getMonth()+1!==Number(m)||date.getDate()!==Number(d))return "";
+      return [y,m.padStart(2,"0"),d.padStart(2,"0")].join("-");
+    }
+    content.appendChild(button("🔊 聽暖暖介紹操作方式",()=>wm6Greeting("您可以修改姓名、性別和生日。生日可以選民國或西元，再分別選年份、月份和日期。也可以換照片或使用熊熊頭像。完成後，請按儲存我的資料。")));
 
     function selectPhoto(camera) {
       if (saving || wm6PhotoBusy) return;
@@ -1719,6 +1764,7 @@
 
         try {
           wm6Photo = await compressPhoto(file);
+          resetAvatar = false;
 
           const image =
             document.createElement("img");
@@ -1755,6 +1801,13 @@
 
       button("🖼️ 從相簿選取", () => {
         selectPhoto(false);
+      }),
+      button("🧸 恢復預設頭像", () => {
+        if (saving || wm6PhotoBusy) return;
+        resetAvatar = true;
+        wm6Photo = null;
+        photoBox.textContent = "🧸";
+        error("已選擇熊熊頭像，按儲存後才會更新。");
       })
     );
 
@@ -1769,7 +1822,7 @@
           $("wm6-gender").value;
 
         const birth_date =
-          $("wm6-birthday").value;
+          editorBirthDate();
 
         if (!display_name) {
           error("請輸入您的姓名。");
@@ -1777,8 +1830,7 @@
         }
 
         if (
-          !birth_date ||
-          !$("wm6-birthday").checkValidity()
+          !birth_date
         ) {
           error("請選擇正確的出生年月日。");
           return;
@@ -1800,7 +1852,7 @@
             throw new Error("PROFILE_NOT_FOUND");
           }
 
-          let avatar_url = current.avatar_url;
+          let avatar_url = resetAvatar ? null : current.avatar_url;
 
           if (wm6Photo) {
             const response = await fetch(wm6Photo);
@@ -1854,9 +1906,9 @@
           // 新資料保存成功後才移除舊照片
 
           if (
-            newPath &&
+            (newPath || resetAvatar) &&
             current.avatar_url &&
-            current.avatar_url !== newPath &&
+            current.avatar_url !== avatar_url &&
             current.avatar_url.startsWith(
               user.id + "/"
             )
@@ -1874,7 +1926,7 @@
 
           await showMember(wm6Member);
 
-          error("✅ 個人資料已成功儲存！");
+          error("✅ 個人資料已成功儲存！暖暖很高興陪您完成 ♡");
 
           wm6Greeting("您的資料已經儲存好了。");
 
@@ -1996,7 +2048,7 @@
   restoreMember();
 
   console.log(
-    "暖伴 2.1.1 我的會員首頁已載入"
+    "暖伴 2.1.2 個人資料友善版已載入"
   );
 
 })();
