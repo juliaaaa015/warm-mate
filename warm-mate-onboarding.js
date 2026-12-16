@@ -255,6 +255,14 @@
   login.appendChild(panel);
 
   const content = $("wmo-content");
+  function wm12GreetingVisible(visible) {
+    [panel.querySelector(".wmo-bear"), $("wmo-title"), $("wmo-guide"), $("wmo-voice")].forEach(el => {
+      if (!el) return;
+      el.hidden = !visible;
+      if (visible) el.style.removeProperty("display");
+      else el.style.setProperty("display","none","important");
+    });
+  }
 
   const lessons = [
     {
@@ -1147,6 +1155,7 @@
   const previousRender = render;
 
   render = function() {
+    wm12GreetingVisible(true);
     panel.classList.remove("wm11-wide","wm12-compact-member");
     previousRender();
 
@@ -1428,6 +1437,7 @@
   // 隱藏原本的註冊操作鍵
 
   function wm6MemberLayout(title, message) {
+    wm12GreetingVisible(true);
     panel.classList.remove("wm11-wide","wm12-compact-member");
     clearInterval(typingTimer);
 
@@ -1982,6 +1992,7 @@
   showMember = async function(data) {
     panel.classList.remove("wm11-wide");
     panel.classList.add("wm12-compact-member");
+    wm12GreetingVisible(false);
     wm6Member = data;
 
     await wm6OriginalMember(data);
@@ -2059,7 +2070,7 @@
   restoreMember();
 
   console.log(
-    "暖伴 2.1.2.1 精簡會員中心已載入"
+    "暖伴 2.1.2.2 精簡會員中心已載入"
   );
 
 })();
