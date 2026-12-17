@@ -1965,17 +1965,16 @@
   }
   const wm13Style = document.createElement("style");
   wm13Style.textContent = `
-    #login #wm-member-help {display:block;width:auto;max-width:100%;min-height:44px;margin:4px 0 8px auto;padding:5px 12px;font-size:14px;}\n    #wm13-guide {box-sizing:border-box;width:92%;max-width:310px;margin:5px auto;padding:6px 9px;background:rgba(226,242,255,.88);border:1px solid #b4d9f0;border-radius:16px;color:#274b65;text-align:left;box-shadow:0 2px 8px #729bb925;backdrop-filter:blur(8px)}
-    #wm13-guide h3 {font-size:15px;margin:2px 0;color:#234f70}
-    #wm13-guide p {font-size:14px;line-height:1.4;margin:3px 0;min-height:0;overflow-wrap:anywhere}
-    #wm13-guide .wm13-controls {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
-    #login #wm13-guide button {width:100%;max-width:none;margin:0;min-height:44px;font-size:13px;padding:3px 5px;line-height:1.2}
-    #wm13-guide small {font-size:12px;font-weight:bold;color:#375d77}
-    #wm13-guide details {margin-top:2px}
-    #wm13-guide summary {cursor:pointer;min-height:28px;display:flex;align-items:center;font-size:12px;font-weight:bold}
-    @media(max-width:420px){#wm13-guide{max-width:270px;padding:5px 8px}}
-    #login .wm13-focus {outline:3px solid #dc9b42;outline-offset:2px;animation:wm13glow 2.5s ease-in-out infinite;font-weight:900!important}
-    @keyframes wm13glow {0%,100%{box-shadow:0 0 0 3px #ffe4a4}50%{box-shadow:0 0 0 5px #fff1bc,0 0 18px #eabf62}}
+    #login #wm-member-help {display:block;width:auto;max-width:100%;min-height:44px;margin:4px 0 8px auto;padding:5px 12px;font-size:14px;}\n    #wm13-guide {box-sizing:border-box;width:100%;max-width:440px;margin:8px auto;padding:10px 12px;background:rgba(226,242,255,.94);border:1.5px solid #b4d9f0;border-radius:20px;color:#274b65;text-align:left}
+    #wm13-guide h3 {font-size:21px;margin:4px 0;color:#234f70}
+    #wm13-guide p {font-size:18px;line-height:1.5;margin:6px 0;overflow-wrap:anywhere}
+    #wm13-guide .wm13-controls {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+    #login #wm13-guide button {width:100%;max-width:none;margin:0;min-height:44px;font-size:15px;padding:5px}
+    #wm13-guide small {font-size:15px;font-weight:bold}
+    #login #wm-onboarding .wm6-tile.wm13-focus {outline:3px solid #e9a52b!important;outline-offset:2px;animation:wm13glow 1.6s ease-in-out infinite!important;position:relative;z-index:2}
+    #login .wm13-focus .wm13-label {display:inline-block;animation:wm13pop 1.6s ease-in-out infinite;color:#8d3054;font-weight:900}
+    @keyframes wm13pop {0%,100%{transform:scale(1)}50%{transform:scale(1.13);text-shadow:0 0 8px #fff,0 0 12px #f5bd38}}
+    @keyframes wm13glow {0%,100%{box-shadow:0 0 0 3px #ffe4a4}50%{box-shadow:0 0 0 5px #fff1bc,0 0 22px #eabf62}}
     @media(prefers-reduced-motion:reduce){#login .wm13-focus{animation:none}}
   `;
   document.head.appendChild(wm13Style);
@@ -1992,7 +1991,8 @@
     let i=0;
     const guide={box,timer:null,target:null};
     wm13Guide=guide;
-    const say=()=>wm6Greeting(title.textContent+"。"+wm11Items[i][3]+((i===5||i===0||i===1)?"":" 這個功能目前尚未開放。"));
+    const lessons=["先取得自己的好友編號，開啟搜尋後可交換編號、搜尋會員、送出邀請，並接受或婉拒收到的邀請。也能查看好友名單。","先在練習交朋友區加入虛構好友，再進入聊天室。可以輸入文字、使用建議回覆、貼圖、錄音、試聽或取消錄音，再按傳送。真人聊天尚未開放。","未來可以依照興趣尋找社團、加入社團並參與交流。目前尚未開放。","未來可以查看活動內容、日期及報名資訊。目前尚未開放。","未來可以分享生活文字與照片、查看朋友的分享。目前尚未開放。","可以查看及修改姓名、性別、生日與個人照片，完成後儲存。"];
+    const say=()=>wm6Greeting(title.textContent+"。"+lessons[i]);
     const prev=button("‹ 上一步",()=>{if(i>0){i--;paint();}});
     const next=button("下一步 ›",()=>{if(i===5)wm13Close();else{i++;paint();}},"primary");
     controls.append(prev,next);
@@ -2000,8 +2000,7 @@
     const summary=document.createElement("summary");summary.textContent="更多教學操作";
     const extra=document.createElement("div");extra.className="wm13-controls";
     extra.append(button("🔊 再聽一次",say),button("前往此功能",()=>{const n=i;wm13Close();wm11Go(n);}),button("結束教學",wm13Close));
-    more.append(summary,extra);
-    box.append(progress,title,words,controls,more);
+    box.append(progress,title,words,controls,extra);
     grid.before(box);
     function paint(){
       if(wm13Guide!==guide)return;
@@ -2009,12 +2008,12 @@
       guide.target?.classList.remove("wm13-focus");
       guide.target=grid.children[i];
       guide.target?.classList.add("wm13-focus");
-      more.open=false;
-      if(i>=2)grid.after(box);else grid.before(box);
+
+      grid.before(box);
       guide.target?.scrollIntoView({block:"nearest",behavior:"auto"});
       progress.textContent="🧸 暖暖小助手 · "+(i+1)+" / 6";
       title.textContent=wm11Items[i][1];
-      const message=wm11Items[i][3]+((i===5||i===0||i===1)?"":"（目前尚未開放）");
+      const message=lessons[i];
       words.setAttribute("aria-label",message);
       prev.disabled=i===0;
       next.textContent=i===5?"完成教學 ♡":"下一步 ›";
@@ -2059,7 +2058,7 @@
       const emoji=document.createElement("span");
       emoji.textContent=icon;
       emoji.setAttribute("aria-hidden","true");
-      tile.append(emoji,document.createTextNode(label));
+      const labelEl=document.createElement("span");labelEl.className="wm13-label";labelEl.textContent=label;labelEl.style.fontSize="inherit";tile.append(emoji,labelEl);
       grid.appendChild(tile);
     });
     content.querySelector("#wm-member-help")?.remove();
