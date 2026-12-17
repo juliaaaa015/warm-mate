@@ -293,3 +293,101 @@ body::after {
   #wm9-cover .wm9-hero {width:min(100%,235px)!important}
   #login #wm9-cover .wm9-button {min-height:82px!important}
 }
+
+/* ===================================
+   暖伴 2.1.4.1
+   草莓奶油・可愛粉圓字體
+=================================== */
+
+@font-face {
+  font-family: "WarmHuninn";
+  src: url("https://cdn.jsdelivr.net/gh/justfont/open-huninn-font@master/font/jf-openhuninn-2.1.ttf")
+       format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  --warm-font:
+    "WarmHuninn",
+    "jf open 粉圓",
+    "PingFang TC",
+    "Microsoft JhengHei",
+    "Apple Color Emoji",
+    "Segoe UI Emoji",
+    sans-serif;
+}
+
+/* 全站圓圓字體 */
+
+html,
+body,
+body * {
+  font-family: var(--warm-font) !important;
+}
+
+/* 大標題 */
+
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 700;
+  letter-spacing: 0.8px;
+}
+
+/* 功能按鈕 */
+
+button,
+[role="button"] {
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+/* 一般內文 */
+
+p,
+li,
+label {
+  letter-spacing: 0.3px;
+}
+
+/* 輸入欄位 */
+
+input,
+select,
+textarea {
+  font-family: var(--warm-font) !important;
+  letter-spacing: 0.3px;
+}
+
+/* 暖暖小助手 */
+
+#warm-helper,
+#wm13-guide,
+#wmo-guide,
+#wmo-title {
+  font-family: var(--warm-font) !important;
+}
+
+/* 歡迎封面 */
+
+#wm9-cover,
+#wm9-cover * {
+  font-family: var(--warm-font) !important;
+}
+
+/* 朋友功能 */
+
+.wm14-area,
+.wm14-area * {
+  font-family: var(--warm-font) !important;
+}
+
+/* 保留程式碼的原始字體 */
+
+code,
+pre {
+  font-family: monospace !important;
+}
