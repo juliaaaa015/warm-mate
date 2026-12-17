@@ -1579,3 +1579,24 @@
 
   console.log("暖伴 1.8.5 暖暖熊教學已載入");
 })();
+
+/* 2.2.3: compact introductory bear, including inner text panels */
+(() => {
+  const style=document.createElement("style");
+  style.textContent=`
+    #wm18-cloud {width:min(205px,calc(100% - 32px)) !important;padding:22px 12px 12px !important;}
+    #wm18-cloud-bg {inset:-4px -5px;width:calc(100% + 10px);height:calc(100% + 8px);}
+    #wm18-bear {font-size:28px !important;line-height:1.1;margin:0 0 3px !important;}
+    #wm18-title {font-size:15px !important;line-height:1.3;margin:3px auto !important;padding:4px 7px !important;border-radius:12px;width:fit-content;max-width:100%;box-sizing:border-box;}
+    #wm18-text {font-size:14px !important;line-height:1.4 !important;margin:4px auto !important;padding:5px 7px !important;border-radius:12px;width:fit-content;max-width:100%;box-sizing:border-box;}
+    #wm18-voice {font-size:12px !important;min-height:44px;padding:3px 7px !important;margin:0 !important;}
+    #wm18-next {font-size:14px !important;min-height:44px;padding:4px 8px !important;margin:2px 0 0 !important;}
+    @media(max-width:420px){#wm18-cloud{width:min(185px,calc(100% - 30px)) !important;padding:19px 10px 10px !important;}}
+  `;
+  document.head.appendChild(style);
+  const cloud=document.getElementById("wm18-cloud");
+  if(cloud && typeof ResizeObserver==="function"){
+    const observer=new ResizeObserver(()=>window.dispatchEvent(new Event("resize")));
+    observer.observe(cloud);
+  }
+})();
