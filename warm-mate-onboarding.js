@@ -1917,7 +1917,17 @@
       actions.className="wm15-toolbar";
       function toggle(which){const open=which.hidden;quick.hidden=true;stickers.hidden=true;preview.hidden=true;preview.replaceChildren();which.hidden=!open;}
       actions.append(button("💬 建議回覆",()=>toggle(quick)),button("🎀 貼圖",()=>toggle(stickers)),button("🎙️ 語音",()=>{quick.hidden=true;stickers.hidden=true;preview.hidden=true;record();}));
-      area.append(log,composer,actions,quick,stickers,preview,recording,status);
+      if(tutorial){
+        const voiceDemo=document.createElement("div");voiceDemo.className="wm15-record";voiceDemo.hidden=true;
+        voiceDemo.textContent="🎙️ 按語音開始 → 停止錄音 → 試聽或取消";
+        area.wmTourPanel=(step)=>{
+          quick.hidden=step!==1;stickers.hidden=step!==2;preview.hidden=true;preview.replaceChildren();
+          voiceDemo.hidden=step!==3;
+          if(step!==3)discard();
+          return step===1?quick:step===2?stickers:step===3?voiceDemo:null;
+        };
+        area.append(log,composer,actions,quick,stickers,preview,voiceDemo,recording,status);
+      }else area.append(log,composer,actions,quick,stickers,preview,recording,status);
       paint();
     }
     content.append(area);wm11Nav(1);wm11Scroll();
@@ -2010,10 +2020,11 @@
       const nav=content.parentElement?.querySelector(".wm11-nav")||document.querySelector(".wm11-nav");
       const bottom=Math.min(top+height-16,nav?.getBoundingClientRect().top||Infinity);
       const a=box.getBoundingClientRect(),b=target.getBoundingClientRect();
-      const start=Math.min(a.top,b.top),end=Math.max(a.bottom,b.bottom);
+      const p=guide.panel?.getBoundingClientRect();
+      const start=Math.min(a.top,b.top),end=Math.max(a.bottom,b.bottom,p?.bottom||0);
       if(end-start<=bottom-top-24){
         if(end>bottom||start<top+12)box.scrollIntoView({block:"start",behavior:"auto"});
-      }else target.scrollIntoView({block:"center",behavior:"auto"});
+      }else if(guide.panel)box.scrollIntoView({block:"start",behavior:"auto"});else target.scrollIntoView({block:"center",behavior:"auto"});
     };
     requestAnimationFrame(()=>requestAnimationFrame(align));
     setTimeout(align,250);
@@ -2052,9 +2063,11 @@
     function paint(){
       if(wm13Guide!==guide||!root.isConnected)return;
       clearTimeout(guide.timer);guide.target?.classList.remove("wm13-focus");
+      const shown=feature===1?root.wmTourPanel?.(i):null;
       const target=steps[i][2]();guide.target=target;target?.classList.add("wm13-focus");
       const anchor=target?.closest(".wm15-composer,.wm15-toolbar,.wm11-feature")||((target?.parentElement===root)?target:target?.closest("label"))||root;
       anchor.before(box);
+      if(shown){shown.scrollMarginBottom="12px";guide.panel=shown;}else guide.panel=null;
       progress.textContent="🧸 "+wm11Items[feature][1]+" · "+(i+1)+" / "+steps.length;
       title.textContent=steps[i][0];words.textContent="";prev.disabled=false;next.textContent=i===steps.length-1?(feature===5?"完成教學 ♡":"繼續下一項 ›"):"下一步 ›";
       const brief=featureBrief(steps[i][0],steps[i][1]);words.setAttribute("aria-label",steps[i][1]);const chars=Array.from(brief);let n=0;const type=()=>{if(wm13Guide!==guide)return;words.textContent=chars.slice(0,++n).join("");if(n<chars.length)guide.timer=setTimeout(type,45);else wm29Follow(guide,target,anchor);};
