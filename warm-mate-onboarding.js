@@ -1973,12 +1973,51 @@
     #wm13-guide small {font-size:15px;font-weight:bold}
     #login #wm-onboarding .wm6-tile.wm13-focus {outline:3px solid #e9a52b!important;outline-offset:2px;animation:wm13glow 1.6s ease-in-out infinite!important;position:relative;z-index:2}
     #login .wm13-focus .wm13-label {display:inline-block;animation:wm13pop 1.6s ease-in-out infinite;color:#8d3054;font-weight:900}
-    @keyframes wm13pop {0%,100%{transform:scale(1)}50%{transform:scale(1.13);text-shadow:0 0 8px #fff,0 0 12px #f5bd38}}
+    #login #wm-onboarding .wm14-area .wm13-focus {outline:3px solid #e9a52b!important;outline-offset:2px;animation:wm13glow 1.6s ease-in-out infinite!important;scroll-margin-bottom:100px;}\n    @keyframes wm13pop {0%,100%{transform:scale(1)}50%{transform:scale(1.13);text-shadow:0 0 8px #fff,0 0 12px #f5bd38}}
     @keyframes wm13glow {0%,100%{box-shadow:0 0 0 3px #ffe4a4}50%{box-shadow:0 0 0 5px #fff1bc,0 0 22px #eabf62}}
     @media(prefers-reduced-motion:reduce){#login .wm13-focus{animation:none}}
   `;
   document.head.appendChild(wm13Style);
-  function wm13Start(grid) {
+  function wm26FriendLesson(){
+    wm13Close();
+    wm11Go(0);
+    const area=content.querySelector(".wm14-area");
+    if(!area)return;
+    const steps=[
+      ["我的好友編號","這是您的專屬好友編號，可以複製給認識的人。",()=>area.querySelector(".wm14-card")],
+      ["好友搜尋設定","您可以自行決定是否開放搜尋。教學不會替您開啟。",()=>area.querySelector(".wm14-actions")],
+      ["找朋友","在這裡輸入對方的完整好友編號，再按搜尋。",()=>area.querySelector(".wm14-search")],
+      ["收到邀請","點這裡查看邀請，您可以自行接受或婉拒。",()=>area.querySelector(".wm14-tabs")?.children[1]],
+      ["送出邀請","在這裡查看已送出的邀請及回覆狀態。",()=>area.querySelector(".wm14-tabs")?.children[2]],
+      ["我的好友","接受邀請後，好友會出現在這裡。",()=>area.querySelector(".wm14-tabs")?.children[3]]
+    ];
+    const box=document.createElement("section");box.id="wm13-guide";
+    const progress=document.createElement("small"),title=document.createElement("h3"),words=document.createElement("p"),controls=document.createElement("div");controls.className="wm13-controls";
+    let i=0;const guide={box,timer:null,target:null};wm13Guide=guide;
+    const say=()=>wm6Greeting(steps[i][0]+"。"+steps[i][1]);
+    const prev=button("‹ 上一步",()=>{if(i>0){i--;paint();}});
+    const next=button("下一步 ›",()=>{if(i<steps.length-1){i++;paint();}else{wm13Close();void wm6Home().then(()=>{const grid=content.querySelector(".wm6-grid");if(grid)wm13Start(grid,1);});}},"primary");
+    controls.append(prev,next,button("🔊 再聽一次",say),button("結束教學",wm13Close));
+    box.append(progress,title,words,controls);
+    function paint(){
+      if(wm13Guide!==guide||!area.isConnected)return;
+      clearTimeout(guide.timer);guide.target?.classList.remove("wm13-focus");
+      if(i===2)area.querySelector(".wm14-tabs")?.children[0]?.click();
+      const target=steps[i][2]();guide.target=target;
+      target?.classList.add("wm13-focus");
+      const anchor=target?.closest(".wm14-card,.wm14-tabs")||area.firstElementChild;
+      if(anchor)anchor.before(box);else area.prepend(box);
+      progress.textContent="🧸 朋友操作教學 · "+(i+1)+" / "+steps.length;
+      title.textContent=steps[i][0];words.textContent="";
+      prev.disabled=i===0;next.textContent=i===steps.length-1?"繼續聊天教學 ›":"下一步 ›";
+      const chars=Array.from(steps[i][1]);let n=0;
+      const type=()=>{if(wm13Guide!==guide)return;words.textContent=chars.slice(0,++n).join("");if(n<chars.length)guide.timer=setTimeout(type,45);};
+      if(matchMedia("(prefers-reduced-motion: reduce)").matches)words.textContent=steps[i][1];else type();
+      box.scrollIntoView({block:"nearest"});say();
+    }
+    paint();
+  }
+  function wm13Start(grid,initial=0) {
     wm13Close();
     const box=document.createElement("section");
     box.id="wm13-guide";
@@ -1988,18 +2027,18 @@
     const words=document.createElement("p");
     const controls=document.createElement("div");
     controls.className="wm13-controls";
-    let i=0;
+    let i=initial;
     const guide={box,timer:null,target:null};
     wm13Guide=guide;
     const lessons=["先取得自己的好友編號，開啟搜尋後可交換編號、搜尋會員、送出邀請，並接受或婉拒收到的邀請。也能查看好友名單。","先在練習交朋友區加入虛構好友，再進入聊天室。可以輸入文字、使用建議回覆、貼圖、錄音、試聽或取消錄音，再按傳送。真人聊天尚未開放。","未來可以依照興趣尋找社團、加入社團並參與交流。目前尚未開放。","未來可以查看活動內容、日期及報名資訊。目前尚未開放。","未來可以分享生活文字與照片、查看朋友的分享。目前尚未開放。","可以查看及修改姓名、性別、生日與個人照片，完成後儲存。"];
     const say=()=>wm6Greeting(title.textContent+"。"+lessons[i]);
     const prev=button("‹ 上一步",()=>{if(i>0){i--;paint();}});
-    const next=button("下一步 ›",()=>{if(i===5)wm13Close();else{i++;paint();}},"primary");
+    const next=button("下一步 ›",()=>{if(i===0){wm26FriendLesson();return;}if(i===5)wm13Close();else{i++;paint();}},"primary");
     controls.append(prev,next);
     const more=document.createElement("details");
     const summary=document.createElement("summary");summary.textContent="更多教學操作";
     const extra=document.createElement("div");extra.className="wm13-controls";
-    extra.append(button("🔊 再聽一次",say),button("前往此功能",()=>{const n=i;wm13Close();wm11Go(n);}),button("結束教學",wm13Close));
+    extra.append(button("🔊 再聽一次",say),button("前往此功能",()=>{const n=i;if(n===0){wm26FriendLesson();return;}wm13Close();wm11Go(n);}),button("結束教學",wm13Close));
     box.append(progress,title,words,controls,extra);
     grid.before(box);
     function paint(){
