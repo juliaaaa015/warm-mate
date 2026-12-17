@@ -309,6 +309,7 @@
     voice.lang = "zh-TW";
     voice.rate = 0.85;
 
+    if(onEnd)voice.onend=onEnd;
     speechSynthesis.speak(voice);
   }
 
@@ -1413,7 +1414,7 @@
 
   // 暖暖個人化問候
 
-  function wm6Greeting(text) {
+  function wm6Greeting(text, onEnd) {
     if (!("speechSynthesis" in window)) return;
 
     speechSynthesis.cancel();
@@ -2094,7 +2095,7 @@
     const progress=document.createElement("small"),title=document.createElement("h3"),words=document.createElement("p"),controls=document.createElement("div");controls.className="wm13-controls";
     let i=Math.min(initial,steps.length-1);const guide={box,timer:null,target:null};wm13Guide=guide;
     const say=()=>wm6Greeting(featureBrief(steps[i][0],steps[i][1]));
-    const prev=button("‹ 上一步",async()=>{if(i>0){i--;paint();}else{wm13Close();await wm6Home();const grid=content.querySelector(".wm6-grid");if(grid){wm13Start(grid);clearTimeout(wm13Guide?.autoTimer);}}});
+    const prev=button("‹ 上一步",async()=>{if(i>0){i--;paint();}else{wm13Close();await wm6Home();const grid=content.querySelector(".wm6-grid");if(grid)wm13Start(grid,0,false);}});
     const next=button("下一步 ›",()=>{if(i<steps.length-1){i++;paint();}else{wm13Close();void wm27Lesson(1);}},"primary");
     controls.append(prev,next,button("🔊 再聽一次",say),button("結束教學",wm28Finish));
     box.append(progress,title,words,controls);
@@ -2116,7 +2117,7 @@
     }
     paint();
   }
-  function wm13Start(grid,initial=0) {
+  function wm13Start(grid,initial=0,auto=true) {
     wm13Close();
     const box=document.createElement("section");
     box.id="wm13-guide";
@@ -2163,8 +2164,11 @@
         const type=()=>{if(wm13Guide!==guide)return;words.textContent=chars.slice(0,++n).join("");if(n<chars.length)guide.timer=setTimeout(type,55);};
         type();
       }
-      say();
-      guide.autoTimer=setTimeout(()=>{if(wm13Guide===guide&&grid.isConnected)next.click();},3500);
+      if(auto){
+        const advance=()=>{if(wm13Guide!==guide||!grid.isConnected)return;clearTimeout(guide.autoTimer);next.click();};
+        guide.autoTimer=setTimeout(advance,6500);
+        wm6Greeting(lessons[i],advance);
+      }else say();
     }
     paint();
     guide.target?.scrollIntoView({block:"nearest",behavior:"auto"});
