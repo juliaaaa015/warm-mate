@@ -1614,7 +1614,7 @@
     const verify=async()=>{if(!active())throw Error("STALE");const u=await wm6VerifyUser();if(u.id!==owner||!active())throw Error("STALE");};
     const unwrap=r=>{if(r.error)throw r.error;return r.data;};
     const run=async(fn)=>{if(busy||!active())return;busy=true;status.textContent="暖暖正在處理…";sync();try{await verify();await fn();}catch(e){if(active())status.textContent="操作未確認成功，請重新整理後再試。";}finally{busy=false;if(active())sync();}};
-    area.append(make("h2","🤝 我的朋友"),make("p","🌷 好友功能測試・請只與信任的人交換編號。真人邀請暫未開放。","notice"));
+    area.append(make("h2","🤝 我的朋友"),make("p","🌷 好友功能測試・請只與信任的人交換編號。真人邀請仍在測試階段。","notice"));
     const identity=card();
     const code=make("strong","載入中…","wm14-name");code.style.overflowWrap="anywhere";
     const privacy=make("p","正在確認搜尋設定");
@@ -1656,11 +1656,51 @@
           const data=unwrap(await client.rpc("find_friend_by_code",{code:query}));
           if(!active()||ticket!==epoch||input.value.trim().toUpperCase()!==query)return;
           if(!data?.length){results.append(make("p","找不到朋友，請確認編號及對方的搜尋設定。"));status.textContent="搜尋完成。";return;}
-          for(const person of data){const row=card();row.append(make("strong","🧸 "+person.display_name,"wm14-name"),make("p","已找到會員，真人邀請仍在安全測試中。"));results.append(row);}
+          for(const person of data){const row=card();row.append(make("strong","🧸 "+person.display_name,"wm14-name"));
+            const invite=button("💌 發送好友邀請",()=>run(async()=>{
+              if(!confirm("確定邀請 "+person.display_name+" 成為好友？")){status.textContent="已取消。";return;}
+              await verify();
+              const sent=await client.from("friend_requests").insert({recipient_id:person.user_id}).select("id,status").single();
+              if(sent.error?.code==="23505"){status.textContent="您與這位朋友已有邀請紀錄。";return;}
+              unwrap(sent);
+              if(active()){selected=2;paint();status.textContent="已送出好友邀請 ♡";}
+            }),"primary");row.append(invite);results.append(row);}
           status.textContent="搜尋完成。";
         }),"primary");
         list.append(input,searchButton,results,make("p","雙方須開啟好友搜尋，才能透過完整編號找到朋友。","wm14-meta"));
-      }else list.append(make("p","此功能尚未開放，請先使用好友編號搜尋測試。"));
+      }else{
+        const output=document.createElement("div");
+        list.append(output);
+        const load=async()=>{
+          if(!active()||ticket!==epoch)return;
+          output.replaceChildren(make("p","正在載入…"));
+          try{
+            await verify();
+            const data=unwrap(await client.rpc("list_friend_connections"));
+            if(!active()||ticket!==epoch)return;
+            const rows=(data||[]).filter(p=>selected===1?p.direction==="incoming"&&p.status==="pending":selected===2?p.direction==="outgoing":p.status==="accepted");
+            output.replaceChildren();
+            if(!rows.length)output.append(make("p","目前沒有紀錄。"));
+            for(const p of rows){
+              const item=card();
+              item.append(make("strong","🧸 "+p.display_name,"wm14-name"),make("p",({pending:"等待回覆",accepted:"已成為好友",rejected:"邀請已婉拒"})[p.status]||"未知狀態"));
+              if(selected===1){
+                const decide=(next)=>run(async()=>{
+                  if(!confirm(next==="accepted"?"確定接受這位朋友？":"確定婉拒這個邀請？")){status.textContent="已取消。";return;}
+                  await verify();
+                  unwrap(await client.from("friend_requests").update({status:next}).eq("id",p.request_id).eq("status","pending").select("id,status").single());
+                  if(active()){status.textContent=next==="accepted"?"已成為好友 ♡":"已婉拒邀請。";paint();}
+                });
+                const controls=document.createElement("div");controls.className="wm14-actions";
+                controls.append(button("💗 接受",()=>decide("accepted"),"primary"),button("婉拒",()=>decide("rejected"),"secondary"));item.append(controls);
+              }
+              output.append(item);
+            }
+          }catch{if(active()&&ticket===epoch)output.replaceChildren(make("p","無法載入，請按重新整理再試。"));}
+        };
+        list.append(button("重新整理",()=>void load(),"secondary"));
+        void load();
+      }
       sync();
     }
     area.append(tabs,list);
