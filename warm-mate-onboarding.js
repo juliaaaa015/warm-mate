@@ -1669,6 +1669,8 @@
     .wm15-bubble small{display:block;font-size:13px;color:#795964;margin-top:5px}
     .wm15-bubble audio,.wm15-record audio{width:min(250px,100%);display:block;margin:8px 0}
     .wm15-actions{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+    #login .wm15-quick:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+    #login .wm15-quick button{width:100%;min-width:0;overflow-wrap:anywhere}
     #login .wm15-actions button{flex:1 1 110px;max-width:none;margin:0;min-height:48px;padding:8px;font-size:17px}
     .wm15-input{width:100%;border:2px solid #e6b7ca;border-radius:20px;padding:12px;font-size:19px;background:white;color:#654651;resize:vertical}
     .wm15-record{padding:10px;border-radius:18px;background:#e7f3ff}
@@ -1734,8 +1736,8 @@
         log.scrollTop=log.scrollHeight;
       }
       const actions=document.createElement("div");actions.className="wm15-actions";
-      const quick=document.createElement("div");quick.className="wm15-actions";quick.hidden=true;
-      ["早安呀！","謝謝您 ♡","今天好嗎？","祝您有美好的一天！"].forEach(t=>quick.append(button(t,()=>{input.value=t;quick.hidden=true;input.focus();})));
+      const quick=document.createElement("div");quick.className="wm15-actions wm15-quick";quick.hidden=true;
+      ["早安呀！","吃飽了嗎？","今天好嗎？","謝謝您 ♡","晚安～","祝您有美好的一天！"].forEach(t=>quick.append(button(t,()=>{input.value=t;quick.hidden=true;input.focus();})));
       const stickers=document.createElement("div");stickers.className="wm15-stickers";stickers.hidden=true;
       const preview=document.createElement("div");preview.className="wm15-preview";preview.hidden=true;
       const labels=["早安！","一起聊天吧♡","想你喔♡","您真棒！","喝杯茶吧～","一起運動！","謝謝您♡","抱抱♡","一起唱歌♪","來畫畫吧！","下棋嗎？","晚安～"];
