@@ -1620,7 +1620,7 @@
     const run=async(fn)=>{if(busy||!active())return;busy=true;status.textContent="暖暖正在處理…";sync();try{await verify();await fn();}catch(e){if(active())status.textContent="操作未確認成功，請重新整理後再試。";}finally{busy=false;if(active())sync();}};
     area.append(make("h2","🤝 我的朋友"),make("p","🌷 好友功能測試・請只與信任的人交換編號。真人邀請仍在測試階段。","notice"));
     const identity=card();
-    const code=make("strong","載入中…","wm14-name");code.style.overflowWrap="anywhere";
+    const code=make("strong","載入中…","wm14-name");code.style.display="block";code.style.overflowWrap="anywhere";
     const privacy=make("p","正在確認搜尋設定");
     identity.append(make("h3","🪪 我的暖伴好友編號"),code,privacy,make("p","開放搜尋後，知道完整編號的會員可以查到您的顯示名稱。不公開生日、照片或其他個人資料。","wm14-meta"));
     const actions=document.createElement("div");actions.className="wm14-actions";
@@ -1975,7 +1975,13 @@
     #wm13-guide p {font-size:18px;line-height:1.5;margin:6px 0;overflow-wrap:anywhere}
     #wm13-guide .wm13-controls {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
     #login #wm13-guide button {width:100%;max-width:none;margin:0;min-height:44px;font-size:15px;padding:5px}
-    #login #wm13-guide {position:relative;z-index:5;pointer-events:auto;}\n    #login #wm13-guide button {position:relative;pointer-events:auto;touch-action:manipulation;}\n    #wm13-guide small {font-size:15px;font-weight:bold}
+    #login #wm13-guide {position:relative;z-index:5;pointer-events:auto;}\n    #login #wm13-guide button {position:relative;pointer-events:auto;touch-action:manipulation;}\n    #wm13-guide small {font-size:13px;font-weight:bold}
+    #login #wm13-guide {padding:7px 9px;margin:5px auto;border-radius:14px}
+    #login #wm13-guide h3 {font-size:18px;line-height:1.25;margin:2px 0}
+    #login #wm13-guide p {font-size:16px;line-height:1.35;margin:3px 0 6px}
+    #login #wm13-guide .wm13-controls {gap:3px}
+    #login #wm13-guide button {min-height:44px;font-size:14px;padding:3px 5px}
+
     #login #wm-onboarding .wm6-tile.wm13-focus {outline:3px solid #e9a52b!important;outline-offset:2px;animation:wm13glow 1.6s ease-in-out infinite!important;position:relative;z-index:2}
     #login .wm13-focus .wm13-label {display:inline-block;animation:wm13pop 1.6s ease-in-out infinite;color:#8d3054;font-weight:900}
     #login #wm-onboarding .wm14-area .wm13-focus {outline:3px solid #e9a52b!important;outline-offset:2px;animation:wm13glow 1.6s ease-in-out infinite!important;scroll-margin-bottom:100px;}\n    #login #wm-onboarding .wm13-focus {outline:3px solid #e9a52b!important;outline-offset:2px;animation:wm13glow 1.6s ease-in-out infinite!important;scroll-margin-bottom:100px;}\n    #login #wm-onboarding .wm13-focus:not(input):not(textarea):not(select){position:relative;overflow:visible}
@@ -1990,6 +1996,9 @@
     @media(prefers-reduced-motion:reduce){#login .wm13-focus{animation:none}}
   `;
   document.head.appendChild(wm13Style);
+  function featureBrief(title,fallback){
+    return ({"我的好友編號":"這是您的專屬編號。","好友搜尋設定":"自行決定是否開放搜尋。","找朋友":"輸入對方的好友編號。","收到邀請":"查看別人寄來的邀請。","送出邀請":"查看邀請回覆。","我的好友":"查看已加入的好友。","輸入訊息":"在這裡輸入文字。","建議回覆":"選擇一句問候語。","貼圖":"選擇喜歡的貼圖。","語音":"按下語音鍵開始錄音。","傳送":"確認後按傳送。","個人照片":"選擇自己的照片。","我的姓名":"修改顯示名稱。","我的性別":"選擇性別。","出生年月日":"選擇出生日期。","儲存資料":"確認後自行儲存。"})[title]|| (fallback.length>36?"請聽暖暖介紹此功能。":fallback);
+  }
   function wm29Follow(guide,target,anchor){
     if(!target?.isConnected||!guide.box.isConnected)return;
     const box=guide.box;
@@ -2048,8 +2057,8 @@
       anchor.before(box);
       progress.textContent="🧸 "+wm11Items[feature][1]+" · "+(i+1)+" / "+steps.length;
       title.textContent=steps[i][0];words.textContent="";prev.disabled=false;next.textContent=i===steps.length-1?(feature===5?"完成教學 ♡":"繼續下一項 ›"):"下一步 ›";
-      const chars=Array.from(steps[i][1]);let n=0;const type=()=>{if(wm13Guide!==guide)return;words.textContent=chars.slice(0,++n).join("");if(n<chars.length)guide.timer=setTimeout(type,45);else wm29Follow(guide,target,anchor);};
-      if(matchMedia("(prefers-reduced-motion: reduce)").matches)words.textContent=steps[i][1];else type();
+      const brief=featureBrief(steps[i][0],steps[i][1]);words.setAttribute("aria-label",steps[i][1]);const chars=Array.from(brief);let n=0;const type=()=>{if(wm13Guide!==guide)return;words.textContent=chars.slice(0,++n).join("");if(n<chars.length)guide.timer=setTimeout(type,45);else wm29Follow(guide,target,anchor);};
+      if(matchMedia("(prefers-reduced-motion: reduce)").matches)words.textContent=brief;else type();
       wm29Follow(guide,target,anchor);say();
     }
     paint();
@@ -2060,8 +2069,8 @@
     const area=content.querySelector(".wm14-area");
     if(!area)return;
     const steps=[
-      ["我的好友編號","這是您的專屬好友編號，可以複製給認識的人。",()=>area.querySelector(".wm14-card")],
-      ["好友搜尋設定","您可以自行決定是否開放搜尋。教學不會替您開啟。",()=>area.querySelector(".wm14-actions")],
+      ["我的好友編號","這是您的專屬好友編號，可以複製給認識的人。",()=>area.querySelector(".wm14-card .wm14-name")],
+      ["好友搜尋設定","您可以自行決定是否開放搜尋。教學不會替您開啟。",()=>area.querySelector(".wm14-actions button:last-child")],
       ["找朋友","在這裡輸入對方的完整好友編號，再按搜尋。",()=>area.querySelector(".wm14-search")],
       ["收到邀請","點這裡查看邀請，您可以自行接受或婉拒。",()=>area.querySelector(".wm14-tabs")?.children[1]],
       ["送出邀請","在這裡查看已送出的邀請及回覆狀態。",()=>area.querySelector(".wm14-tabs")?.children[2]],
@@ -2081,14 +2090,14 @@
       if(i>=2)area.querySelector(".wm14-tabs")?.children[i-2]?.click();
       const target=steps[i][2]();guide.target=target;
       target?.classList.add("wm13-focus");
-      const anchor=i>=3?area.querySelector(".wm14-tabs")?.nextElementSibling:target?.closest(".wm14-card")||area.firstElementChild;
+      const anchor=i>=3?area.querySelector(".wm14-tabs"):target?.closest(".wm14-actions")||target||area.firstElementChild;
       if(anchor)anchor.before(box);else area.prepend(box);
       progress.textContent="🧸 朋友操作教學 · "+(i+1)+" / "+steps.length;
       title.textContent=steps[i][0];words.textContent="";
       prev.disabled=false;next.textContent=i===steps.length-1?"繼續聊天教學 ›":"下一步 ›";
-      const chars=Array.from(steps[i][1]);let n=0;
+      const brief=featureBrief(steps[i][0],steps[i][1]);words.setAttribute("aria-label",steps[i][1]);const chars=Array.from(brief);let n=0;
       const type=()=>{if(wm13Guide!==guide)return;words.textContent=chars.slice(0,++n).join("");if(n<chars.length)guide.timer=setTimeout(type,45);else wm29Follow(guide,target,anchor);};
-      if(matchMedia("(prefers-reduced-motion: reduce)").matches)words.textContent=steps[i][1];else type();
+      if(matchMedia("(prefers-reduced-motion: reduce)").matches)words.textContent=brief;else type();
       wm29Follow(guide,target,anchor);say();
     }
     paint();
@@ -2128,7 +2137,7 @@
       guide.target?.scrollIntoView({block:"nearest",behavior:"auto"});
       progress.textContent="🧸 暖暖小助手 · "+(i+1)+" / 6";
       title.textContent=wm11Items[i][1];
-      const message=lessons[i];
+      const message=["交換好友編號，認識朋友。","一起練習聊天。","認識興趣社團。","查看活動資訊。","分享生活點滴。","管理自己的資料。"][i];
       words.setAttribute("aria-label",message);
       prev.disabled=i===0;
       next.textContent=i===5?"完成教學 ♡":"下一步 ›";
