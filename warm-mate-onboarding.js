@@ -1961,15 +1961,15 @@
   }
   const wm13Style = document.createElement("style");
   wm13Style.textContent = `
-    #wm13-guide {box-sizing:border-box;width:100%;max-width:520px;margin:8px auto;padding:9px 12px;background:rgba(226,242,255,.88);border:1.5px solid #b4d9f0;border-radius:22px;color:#274b65;text-align:left;box-shadow:0 3px 12px #729bb925;backdrop-filter:blur(8px)}
-    #wm13-guide h3 {font-size:19px;margin:3px 0;color:#234f70}
-    #wm13-guide p {font-size:17px;line-height:1.45;margin:5px 0;min-height:0;overflow-wrap:anywhere}
-    #wm13-guide .wm13-controls {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
-    #login #wm13-guide button {width:100%;max-width:none;margin:0;min-height:44px;font-size:15px;padding:5px;line-height:1.25}
-    #wm13-guide small {font-size:14px;font-weight:bold;color:#375d77}
-    #wm13-guide details {margin-top:5px}
-    #wm13-guide summary {cursor:pointer;min-height:36px;display:flex;align-items:center;font-size:15px;font-weight:bold}
-    @media(max-width:420px){#wm13-guide{padding:8px 10px}#wm13-guide p{font-size:16px}}
+    #wm13-guide {box-sizing:border-box;width:92%;max-width:310px;margin:5px auto;padding:6px 9px;background:rgba(226,242,255,.88);border:1px solid #b4d9f0;border-radius:16px;color:#274b65;text-align:left;box-shadow:0 2px 8px #729bb925;backdrop-filter:blur(8px)}
+    #wm13-guide h3 {font-size:15px;margin:2px 0;color:#234f70}
+    #wm13-guide p {font-size:14px;line-height:1.4;margin:3px 0;min-height:0;overflow-wrap:anywhere}
+    #wm13-guide .wm13-controls {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+    #login #wm13-guide button {width:100%;max-width:none;margin:0;min-height:44px;font-size:13px;padding:3px 5px;line-height:1.2}
+    #wm13-guide small {font-size:12px;font-weight:bold;color:#375d77}
+    #wm13-guide details {margin-top:2px}
+    #wm13-guide summary {cursor:pointer;min-height:28px;display:flex;align-items:center;font-size:12px;font-weight:bold}
+    @media(max-width:420px){#wm13-guide{max-width:270px;padding:5px 8px}}
     #login .wm13-focus {outline:3px solid #dc9b42;outline-offset:2px;animation:wm13glow 2.5s ease-in-out infinite;font-weight:900!important}
     @keyframes wm13glow {0%,100%{box-shadow:0 0 0 3px #ffe4a4}50%{box-shadow:0 0 0 5px #fff1bc,0 0 18px #eabf62}}
     @media(prefers-reduced-motion:reduce){#login .wm13-focus{animation:none}}
