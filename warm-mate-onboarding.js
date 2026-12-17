@@ -958,7 +958,7 @@
 
     const user = result.data.user;
 
-    if (!user || !user.is_anonymous) {
+    if (!user) {
       throw new Error("invalid_device_session");
     }
 
@@ -1624,6 +1624,12 @@
       if(active()){status.textContent=next?"已開啟好友搜尋。":"已關閉好友搜尋。";paint();}
     }));
     actions.append(copy,enable);identity.append(actions);area.append(identity,status);
+    const binding=card();binding.hidden=true;
+    const email=document.createElement("input");email.type="email";email.autocomplete="email";email.placeholder="請輸入電子郵件";email.setAttribute("aria-label","電子郵件");
+    const token=document.createElement("input");token.inputMode="numeric";token.autocomplete="one-time-code";token.placeholder="請輸入驗證碼";token.setAttribute("aria-label","電子郵件驗證碼");
+    let pendingEmail="";
+    binding.append(make("h3","🔐 保護我的帳號"),make("p","驗證電子郵件後即可使用真人好友，原有資料會保留。"),email,button("寄送驗證信",()=>run(async()=>{const u=await wm6VerifyUser();if(!u.is_anonymous)return;const address=email.value.trim();if(!email.checkValidity()||!address){status.textContent="請輸入有效的電子郵件。";return;}unwrap(await client.auth.updateUser({email:address}));pendingEmail=address;status.textContent="請查看驗證信。如果信中有驗證碼，請輸入下方。";})),token,button("確認驗證碼",()=>run(async()=>{if(!pendingEmail||!/^\\d{6,10}$/.test(token.value.trim())){status.textContent="請先寄送驗證信並輸入驗證碼。";return;}const result=unwrap(await client.auth.verifyOtp({email:pendingEmail,token:token.value.trim(),type:"email_change"}));if(result.user?.id!==owner)throw Error("SESSION_INVALID");await finishBinding();})),button("我已完成驗證",()=>run(finishBinding)));area.append(binding);
+    async function finishBinding(){const refreshed=unwrap(await client.auth.refreshSession());if(refreshed.user?.id!==owner||refreshed.user.is_anonymous){status.textContent="尚未完成驗證，請確認信箱。";return;}if(active())wm22FriendsPreview();}
     const tabs=document.createElement("div");tabs.className="wm14-tabs";tabs.style.gridTemplateColumns="repeat(2,minmax(0,1fr))";
     const list=card();const choices=["🔍 找朋友","💌 收到邀請","📤 送出邀請","🤝 我的好友"];
     const bs=choices.map((t,i)=>button(t,()=>{selected=i;paint();},"secondary"));tabs.append(...bs);
@@ -1702,6 +1708,7 @@
     area.append(practice,button("🏠 返回首頁",wm6Home,"secondary wm11-return"));
     content.append(area);wm11Nav(0);paint();wm11Scroll();
     void run(async()=>{
+      const user=await wm6VerifyUser();if(user.is_anonymous){binding.hidden=false;status.textContent="請先驗證電子郵件，即可取得好友編號。";return;}
       directory=unwrap(await client.from("friend_directory").select("friend_code,discoverable").eq("user_id",owner).maybeSingle());
       if(!directory){await verify();const created=await client.from("friend_directory").insert({user_id:owner}).select("friend_code,discoverable").single();if(created.error?.code==="23505"){directory=unwrap(await client.from("friend_directory").select("friend_code,discoverable").eq("user_id",owner).single());}else directory=unwrap(created);}
       if(active()){status.textContent="好友編號已準備好 ♡";paint();}
