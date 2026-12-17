@@ -21,8 +21,9 @@
   .wm9-hero{display:block;width:min(100%,480px);height:auto;margin:4px auto 0;}
   #login .wm9-title {font-size:clamp(26px,5vw,43px);line-height:1.35;color:#a23855;margin:0 0 9px;font-weight:900;}
   .wm9-sub {background:#fff8fa;border:2px dashed #eea9c2;border-radius:25px;padding:9px 10px;margin:0 auto 16px;font-weight:700;color:#84394b;font-size:clamp(15px,2.6vw,20px);line-height:1.5;}
-  .wm9-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+  .wm9-grid{position:relative;z-index:2;pointer-events:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
   #login .wm9-button {display:flex;align-items:center;justify-content:center;gap:8px;position:relative;width:100%;max-width:none;margin:0;min-width:0;min-height:88px;padding:13px 9px;border:3px solid white;border-radius:25px;box-shadow:0 4px 9px #bd72942b,inset 0 0 14px #fff9;color:#773348;font-size:clamp(16px,3vw,24px);font-weight:800;line-height:1.35;}
+  #wm9-cover img,#wm9-cover .wm10-art{pointer-events:none;}
   .wm9-button::after{content:"";position:absolute;inset:4px;border:1.5px dashed var(--edge);border-radius:18px;pointer-events:none;}
   .wm9-button:disabled{opacity:.55;cursor:default;}
   .wm9-button:active:not(:disabled){transform:scale(.98)}
@@ -44,7 +45,7 @@
   function sync(){
     const visible=welcome() && login.style.display!=='none';
     const changed=cover.hidden===visible;
-    cover.hidden=!visible;panel.classList.toggle('wm9-hide',visible);
+    if(cover.hidden===visible)cover.hidden=!visible;panel.classList.toggle('wm9-hide',visible);
     if(visible && changed) window.scrollTo(0,0);
     const next=$('wmo-next'),member=find('我已經是會員'),demo=$('wmo-demo');
     $('wm9-start').disabled=!next||next.disabled||next.hidden;
@@ -58,6 +59,15 @@
   $('wm9-member').onclick=()=>{openProfile=false;const b=find('我已經是會員');if(b&&!b.disabled)b.click();};
   $('wm9-demo').onclick=()=>{openProfile=false;const b=$('wmo-demo');if(b&&!b.disabled)b.click();};
   $('wm9-profile').onclick=()=>{const b=find('我已經是會員');if(b&&!b.disabled){openProfile=true;b.click();}};
-  const observer=new MutationObserver(sync);observer.observe(panel,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden','disabled']});observer.observe(login,{attributes:true,attributeFilter:['style']});sync();
-  console.log('暖伴 2.1.0.1 草莓奶油封面已載入');
+  let syncQueued=false;
+  const scheduleSync=()=>{
+    if(syncQueued)return;
+    syncQueued=true;
+    requestAnimationFrame(()=>{syncQueued=false;sync();});
+  };
+  const observer=new MutationObserver(scheduleSync);
+  observer.observe(panel,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden','disabled']});
+  observer.observe(login,{attributes:true,attributeFilter:['style']});
+  sync();
+  console.log('暖伴 2.1.2.4 封面操作修復已載入');
 })();
