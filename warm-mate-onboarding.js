@@ -1955,6 +1955,11 @@
 
   // 2.1.3: member-only guidance; never activates demo or social writes.
   let wm13Guide = null;
+  const wm28Seen=new Set();
+  function wm28Key(){return "warm-mate-member-tour-v1:"+wm6Member?.id;}
+  function wm28Done(){const key=wm28Key();wm28Seen.add(key);try{localStorage.setItem(key,"done");}catch{}}
+  function wm28HasSeen(){const key=wm28Key();try{return wm28Seen.has(key)||localStorage.getItem(key)==="done";}catch{return wm28Seen.has(key);}}
+  function wm28Finish(){wm28Done();wm13Close();}
   function wm13Close() {
     if (!wm13Guide) return;
     clearTimeout(wm13Guide.timer);
@@ -1970,7 +1975,7 @@
     #wm13-guide p {font-size:18px;line-height:1.5;margin:6px 0;overflow-wrap:anywhere}
     #wm13-guide .wm13-controls {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
     #login #wm13-guide button {width:100%;max-width:none;margin:0;min-height:44px;font-size:15px;padding:5px}
-    #wm13-guide small {font-size:15px;font-weight:bold}
+    #login #wm13-guide {position:relative;z-index:5;pointer-events:auto;}\n    #login #wm13-guide button {position:relative;pointer-events:auto;touch-action:manipulation;}\n    #wm13-guide small {font-size:15px;font-weight:bold}
     #login #wm-onboarding .wm6-tile.wm13-focus {outline:3px solid #e9a52b!important;outline-offset:2px;animation:wm13glow 1.6s ease-in-out infinite!important;position:relative;z-index:2}
     #login .wm13-focus .wm13-label {display:inline-block;animation:wm13pop 1.6s ease-in-out infinite;color:#8d3054;font-weight:900}
     #login #wm-onboarding .wm14-area .wm13-focus {outline:3px solid #e9a52b!important;outline-offset:2px;animation:wm13glow 1.6s ease-in-out infinite!important;scroll-margin-bottom:100px;}\n    #login #wm-onboarding .wm13-focus {outline:3px solid #e9a52b!important;outline-offset:2px;animation:wm13glow 1.6s ease-in-out infinite!important;scroll-margin-bottom:100px;}\n    #login #wm-onboarding .wm13-focus:not(input):not(textarea):not(select){position:relative;overflow:visible}
@@ -2014,8 +2019,8 @@
     let i=Math.min(initial,steps.length-1);const guide={box,timer:null,target:null};wm13Guide=guide;
     const say=()=>wm6Greeting(steps[i][0]+"。"+steps[i][1]);
     const prev=button("‹ 上一步",()=>{if(i>0){i--;paint();}else if(feature===1){wm26FriendLesson(5);}else{void wm27Lesson(feature-1,99);}});
-    const next=button("下一步 ›",async()=>{if(i<steps.length-1){i++;paint();return;}wm13Close();if(feature<5){await wm27Lesson(feature+1);}else await wm6Home();},"primary");
-    controls.append(prev,next,button("🔊 再聽一次",say),button("結束教學",wm13Close));box.append(progress,title,words,controls);
+    const next=button("下一步 ›",async()=>{if(i<steps.length-1){i++;paint();return;}wm13Close();if(feature<5){await wm27Lesson(feature+1);}else {wm28Done();await wm6Home();}},"primary");
+    controls.append(prev,next,button("🔊 再聽一次",say),button("結束教學",wm28Finish));box.append(progress,title,words,controls);
     function paint(){
       if(wm13Guide!==guide||!root.isConnected)return;
       clearTimeout(guide.timer);guide.target?.classList.remove("wm13-focus");
@@ -2047,9 +2052,9 @@
     const progress=document.createElement("small"),title=document.createElement("h3"),words=document.createElement("p"),controls=document.createElement("div");controls.className="wm13-controls";
     let i=Math.min(initial,steps.length-1);const guide={box,timer:null,target:null};wm13Guide=guide;
     const say=()=>wm6Greeting(steps[i][0]+"。"+steps[i][1]);
-    const prev=button("‹ 上一步",()=>{if(i>0){i--;paint();}});
+    const prev=button("‹ 上一步",async()=>{if(i>0){i--;paint();}else{wm13Close();await wm6Home();const grid=content.querySelector(".wm6-grid");if(grid)wm13Start(grid);}});
     const next=button("下一步 ›",()=>{if(i<steps.length-1){i++;paint();}else{wm13Close();void wm27Lesson(1);}},"primary");
-    controls.append(prev,next,button("🔊 再聽一次",say),button("結束教學",wm13Close));
+    controls.append(prev,next,button("🔊 再聽一次",say),button("結束教學",wm28Finish));
     box.append(progress,title,words,controls);
     function paint(){
       if(wm13Guide!==guide||!area.isConnected)return;
@@ -2061,7 +2066,7 @@
       if(anchor)anchor.before(box);else area.prepend(box);
       progress.textContent="🧸 朋友操作教學 · "+(i+1)+" / "+steps.length;
       title.textContent=steps[i][0];words.textContent="";
-      prev.disabled=i===0;next.textContent=i===steps.length-1?"繼續聊天教學 ›":"下一步 ›";
+      prev.disabled=false;next.textContent=i===steps.length-1?"繼續聊天教學 ›":"下一步 ›";
       const chars=Array.from(steps[i][1]);let n=0;
       const type=()=>{if(wm13Guide!==guide)return;words.textContent=chars.slice(0,++n).join("");if(n<chars.length)guide.timer=setTimeout(type,45);};
       if(matchMedia("(prefers-reduced-motion: reduce)").matches)words.textContent=steps[i][1];else type();
@@ -2090,7 +2095,7 @@
     const more=document.createElement("details");
     const summary=document.createElement("summary");summary.textContent="更多教學操作";
     const extra=document.createElement("div");extra.className="wm13-controls";
-    extra.append(button("🔊 再聽一次",say),button("前往此功能",()=>{const n=i;if(n===0){wm26FriendLesson();return;}void wm27Lesson(n);}),button("結束教學",wm13Close));
+    extra.append(button("🔊 再聽一次",say),button("前往此功能",()=>{const n=i;if(n===0){wm26FriendLesson();return;}void wm27Lesson(n);}),button("結束教學",wm28Finish));
     box.append(progress,title,words,controls,extra);
     grid.before(box);
     function paint(){
@@ -2522,6 +2527,11 @@
     wm6Member = data;
 
     await wm6OriginalMember(data);
+    if(data.onboarding_completed&&!wm28HasSeen()){
+      const owner=data.id;
+      const start=()=>{if(wm6Member?.id!==owner||wm28HasSeen())return;if(saving){setTimeout(start,100);return;}void wm6Home().then(()=>{const grid=content.querySelector(".wm6-grid");if(grid&&wm6Member?.id===owner)wm13Start(grid);});};
+      setTimeout(start,0);
+    }
 
     const enterButton = button(
       "🩷 進入暖伴",
