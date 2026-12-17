@@ -1973,11 +1973,55 @@
     #wm13-guide small {font-size:15px;font-weight:bold}
     #login #wm-onboarding .wm6-tile.wm13-focus {outline:3px solid #e9a52b!important;outline-offset:2px;animation:wm13glow 1.6s ease-in-out infinite!important;position:relative;z-index:2}
     #login .wm13-focus .wm13-label {display:inline-block;animation:wm13pop 1.6s ease-in-out infinite;color:#8d3054;font-weight:900}
-    #login #wm-onboarding .wm14-area .wm13-focus {outline:3px solid #e9a52b!important;outline-offset:2px;animation:wm13glow 1.6s ease-in-out infinite!important;scroll-margin-bottom:100px;}\n    @keyframes wm13pop {0%,100%{transform:scale(1)}50%{transform:scale(1.13);text-shadow:0 0 8px #fff,0 0 12px #f5bd38}}
+    #login #wm-onboarding .wm14-area .wm13-focus {outline:3px solid #e9a52b!important;outline-offset:2px;animation:wm13glow 1.6s ease-in-out infinite!important;scroll-margin-bottom:100px;}\n    #login #wm-onboarding .wm13-focus {outline:3px solid #e9a52b!important;outline-offset:2px;animation:wm13glow 1.6s ease-in-out infinite!important;scroll-margin-bottom:100px;}\n    @keyframes wm13pop {0%,100%{transform:scale(1)}50%{transform:scale(1.13);text-shadow:0 0 8px #fff,0 0 12px #f5bd38}}
     @keyframes wm13glow {0%,100%{box-shadow:0 0 0 3px #ffe4a4}50%{box-shadow:0 0 0 5px #fff1bc,0 0 22px #eabf62}}
     @media(prefers-reduced-motion:reduce){#login .wm13-focus{animation:none}}
   `;
   document.head.appendChild(wm13Style);
+  async function wm27Lesson(feature){
+    wm13Close();
+    if(feature===1){
+      const person=wm14People.find(p=>wm14State[p.id]==="friend");
+      wm15Chats(person);
+    }else if(feature===5){await wm6EditProfile();}
+    else wm11Go(feature);
+    const root=content.querySelector(feature===1?".wm15-area":feature===5?".wm6-editor":".wm11-feature");
+    if(!root)return;
+    const findButton=(label)=>Array.from(content.querySelectorAll("button")).find(b=>b.textContent.includes(label));
+    const steps=feature===1?(root.querySelector(".wm15-input")?[
+      ["輸入訊息","在這裡輸入想說的話。",()=>root.querySelector(".wm15-input")],
+      ["建議回覆","點選常用問候語，就能填入訊息。",()=>findButton("建議回覆")],
+      ["貼圖","選擇喜歡的貼圖，確認後再傳送。",()=>findButton("貼圖")],
+      ["語音","點選語音開始錄音，停止後可以試聽或取消。暖暖不會替您開啟麥克風。",()=>findButton("語音")],
+      ["傳送","確認文字後按傳送。這裡是虛構好友練習區。",()=>root.querySelector(".wm15-composer button")]
+    ]:[["聊天練習","目前沒有練習好友。請先到朋友練習區加入虛構好友，再回來學習聊天。",()=>findButton("前往朋友")]]):feature===5?[
+      ["個人照片","可以自行選擇照片，不會由教學替您上傳。",()=>content.querySelector(".wmo-photo")],
+      ["我的姓名","在這裡修改顯示名稱。",()=>content.querySelector("#wm6-name")],
+      ["我的性別","選擇性別，也可以選擇不公開。",()=>content.querySelector("#wm6-gender")],
+      ["出生年月日","可以選擇民國或西元，再選年份、月份和日期。",()=>content.querySelector("#wm12-date")],
+      ["儲存資料","確認資料後再自行儲存，教學不會替您修改資料。",()=>findButton("儲存")]
+    ]:[[wm11Items[feature][1],"此功能尚未開放，暖暖會在功能完成後再帶您實際操作。",()=>root]];
+    const box=document.createElement("section");box.id="wm13-guide";
+    const progress=document.createElement("small"),title=document.createElement("h3"),words=document.createElement("p"),controls=document.createElement("div");controls.className="wm13-controls";
+    let i=0;const guide={box,timer:null,target:null};wm13Guide=guide;
+    const say=()=>wm6Greeting(steps[i][0]+"。"+steps[i][1]);
+    const prev=button("‹ 上一步",()=>{if(i>0){i--;paint();}});
+    const next=button("下一步 ›",async()=>{if(i<steps.length-1){i++;paint();return;}wm13Close();await wm6Home();const grid=content.querySelector(".wm6-grid");if(grid&&feature<5)wm13Start(grid,feature+1);},"primary");
+    controls.append(prev,next,button("🔊 再聽一次",say),button("結束教學",wm13Close));box.append(progress,title,words,controls);
+    function paint(){
+      if(wm13Guide!==guide||!root.isConnected)return;
+      clearTimeout(guide.timer);guide.target?.classList.remove("wm13-focus");
+      const target=steps[i][2]();guide.target=target;target?.classList.add("wm13-focus");
+      const anchor=target?.closest(".wm15-composer,.wm15-toolbar,.wm6-editor,.wm11-feature")||root;
+      anchor.before(box);
+      progress.textContent="🧸 "+wm11Items[feature][1]+" · "+(i+1)+" / "+steps.length;
+      title.textContent=steps[i][0];words.textContent="";prev.disabled=i===0;next.textContent=i===steps.length-1?(feature===5?"完成教學 ♡":"繼續下一項 ›"):"下一步 ›";
+      const chars=Array.from(steps[i][1]);let n=0;const type=()=>{if(wm13Guide!==guide)return;words.textContent=chars.slice(0,++n).join("");if(n<chars.length)guide.timer=setTimeout(type,45);};
+      if(matchMedia("(prefers-reduced-motion: reduce)").matches)words.textContent=steps[i][1];else type();
+      box.scrollIntoView({block:"nearest"});say();
+    }
+    paint();
+  }
   function wm26FriendLesson(){
     wm13Close();
     wm11Go(0);
@@ -2033,12 +2077,12 @@
     const lessons=["先取得自己的好友編號，開啟搜尋後可交換編號、搜尋會員、送出邀請，並接受或婉拒收到的邀請。也能查看好友名單。","先在練習交朋友區加入虛構好友，再進入聊天室。可以輸入文字、使用建議回覆、貼圖、錄音、試聽或取消錄音，再按傳送。真人聊天尚未開放。","未來可以依照興趣尋找社團、加入社團並參與交流。目前尚未開放。","未來可以查看活動內容、日期及報名資訊。目前尚未開放。","未來可以分享生活文字與照片、查看朋友的分享。目前尚未開放。","可以查看及修改姓名、性別、生日與個人照片，完成後儲存。"];
     const say=()=>wm6Greeting(title.textContent+"。"+lessons[i]);
     const prev=button("‹ 上一步",()=>{if(i>0){i--;paint();}});
-    const next=button("下一步 ›",()=>{if(i===0){wm26FriendLesson();return;}if(i===5)wm13Close();else{i++;paint();}},"primary");
+    const next=button("下一步 ›",()=>{if(i===0){wm26FriendLesson();return;}void wm27Lesson(i);},"primary");
     controls.append(prev,next);
     const more=document.createElement("details");
     const summary=document.createElement("summary");summary.textContent="更多教學操作";
     const extra=document.createElement("div");extra.className="wm13-controls";
-    extra.append(button("🔊 再聽一次",say),button("前往此功能",()=>{const n=i;if(n===0){wm26FriendLesson();return;}wm13Close();wm11Go(n);}),button("結束教學",wm13Close));
+    extra.append(button("🔊 再聽一次",say),button("前往此功能",()=>{const n=i;if(n===0){wm26FriendLesson();return;}void wm27Lesson(n);}),button("結束教學",wm13Close));
     box.append(progress,title,words,controls,extra);
     grid.before(box);
     function paint(){
