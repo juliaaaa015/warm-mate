@@ -1430,6 +1430,7 @@
   // 隱藏原本的註冊操作鍵
 
   function wm6MemberLayout(title, message) {
+    if ("speechSynthesis" in window) speechSynthesis.cancel();
     wm15Close();
     wm13Close();
     wm12GreetingVisible(true);
@@ -1449,6 +1450,9 @@
     };
 
     content.replaceChildren();
+    const help=button("🧸 暖暖教學",async()=>{if(saving)return;await wm6Home();const grid=content.querySelector(".wm6-grid");if(grid)wm13Start(grid);},"secondary");
+    help.id="wm-member-help";
+    content.append(help);
 
     error("");
   }
@@ -1961,7 +1965,7 @@
   }
   const wm13Style = document.createElement("style");
   wm13Style.textContent = `
-    #wm13-guide {box-sizing:border-box;width:92%;max-width:310px;margin:5px auto;padding:6px 9px;background:rgba(226,242,255,.88);border:1px solid #b4d9f0;border-radius:16px;color:#274b65;text-align:left;box-shadow:0 2px 8px #729bb925;backdrop-filter:blur(8px)}
+    #login #wm-member-help {display:block;width:auto;max-width:100%;min-height:44px;margin:4px 0 8px auto;padding:5px 12px;font-size:14px;}\n    #wm13-guide {box-sizing:border-box;width:92%;max-width:310px;margin:5px auto;padding:6px 9px;background:rgba(226,242,255,.88);border:1px solid #b4d9f0;border-radius:16px;color:#274b65;text-align:left;box-shadow:0 2px 8px #729bb925;backdrop-filter:blur(8px)}
     #wm13-guide h3 {font-size:15px;margin:2px 0;color:#234f70}
     #wm13-guide p {font-size:14px;line-height:1.4;margin:3px 0;min-height:0;overflow-wrap:anywhere}
     #wm13-guide .wm13-controls {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
@@ -2058,6 +2062,7 @@
       tile.append(emoji,document.createTextNode(label));
       grid.appendChild(tile);
     });
+    content.querySelector("#wm-member-help")?.remove();
     content.appendChild(button("🧸 暖暖陪您認識功能",()=>wm13Start(grid),"secondary"));
     content.appendChild(grid);
     const notice=document.createElement("p");
@@ -2418,6 +2423,7 @@
   const wm6OriginalMember = showMember;
 
   showMember = async function(data) {
+    if ("speechSynthesis" in window) speechSynthesis.cancel();
     wm15Close();
     wm13Close();
     panel.classList.remove("wm11-wide");
