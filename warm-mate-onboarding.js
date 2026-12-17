@@ -1672,7 +1672,23 @@
     #login .wm15-actions button{flex:1 1 110px;max-width:none;margin:0;min-height:48px;padding:8px;font-size:17px}
     .wm15-input{width:100%;border:2px solid #e6b7ca;border-radius:20px;padding:12px;font-size:19px;background:white;color:#654651;resize:vertical}
     .wm15-record{padding:10px;border-radius:18px;background:#e7f3ff}
-    .wm15-area [hidden]{display:none!important}
+    #login .wm15-area [hidden]{display:none!important}
+    #login .wm15-area .wm15-toolbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+    #login .wm15-toolbar button{width:100%;max-width:none;margin:0;min-height:48px;padding:8px 4px;font-size:17px}
+    #login .wm15-area .wm15-composer{display:flex;align-items:center;gap:8px;margin-top:12px}
+    #login .wm15-composer textarea{min-width:0;flex:1;margin:0;box-sizing:border-box;min-height:52px}
+    #login .wm15-composer button{width:auto;flex:none;margin:0;min-height:52px;padding:10px 16px}
+    #login .wm15-area .wm15-roomhead{display:flex;gap:8px;margin-bottom:12px}
+    #login .wm15-roomhead button{flex:1;width:auto;max-width:none;margin:0;min-height:44px;font-size:16px;padding:8px}
+    #login .wm15-area .wm15-stickers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:260px;overflow:auto;padding:8px;background:#fff7fa;border-radius:20px}
+    #login .wm15-stickers button{margin:0;padding:5px;width:100%;max-width:none;background:white;min-width:0}
+    .wm15-picture{display:block;width:100%;aspect-ratio:1;object-fit:contain;border-radius:12px}
+    .wm15-bubble .wm15-picture{width:150px;max-width:100%;aspect-ratio:auto}
+    .wm15-preview{padding:12px;background:#fff5f9;border:1px solid #e8b5ca;border-radius:20px;text-align:center}
+    .wm15-preview img{width:150px;max-width:100%;margin:auto}
+    #login .wm15-area .wm15-messages{min-height:clamp(220px,38vh,400px);max-height:52vh}
+    #login .wm15-area .wm15-roomnotice{font-size:14px;margin:6px 0 12px;padding:6px}
+    #login .wm15-area .wm15-roomtitle{margin:6px 0;font-size:24px}
   `;
   document.head.appendChild(wm15Style);
   function wm15Chats(person){
@@ -1684,7 +1700,7 @@
     const area=document.createElement("section");area.className="wm15-area";
     const heading=document.createElement("h2");heading.textContent=person?person.icon+" "+person.name:"💬 我的聊天";
     const notice=document.createElement("p");notice.className="notice";notice.textContent="🌷 虛構好友聊天練習・重新整理後清除。請勿輸入真實個資。";
-    area.append(heading,notice);
+    if(person){heading.classList.add("wm15-roomtitle");notice.classList.add("wm15-roomnotice");}area.append(heading,notice);
     if(!person){
       const friends=wm14People.filter(p=>wm14State[p.id]==="friend");
       friends.forEach(p=>{
@@ -1697,10 +1713,11 @@
       area.append(button("🤝 前往朋友",wm14Friends),button("🏠 返回首頁",wm6Home));
     }else{
       if(wm14State[person.id]!=="friend"){wm15Chats();return;}
-      area.append(button("‹ 返回聊天名單",()=>wm15Chats()));
+      const roomhead=document.createElement("div");roomhead.className="wm15-roomhead";roomhead.append(button("‹ 聊天名單",()=>wm15Chats()));
       const help=button("🧸 聽暖暖說明",()=>wm6Greeting("可以輸入文字、使用建議回覆、貼圖或錄音。錄音可以先試聽，再決定是否加入練習聊天室。"));
+      roomhead.append(help);area.append(roomhead);
       const log=document.createElement("div");log.className="wm15-messages";log.setAttribute("role","log");log.setAttribute("aria-label","練習聊天紀錄");
-      const input=document.createElement("textarea");input.className="wm15-input";input.rows=2;input.maxLength=500;input.placeholder="想跟朋友說什麼呢？";input.setAttribute("aria-label","聊天訊息");
+      const input=document.createElement("textarea");input.className="wm15-input";input.rows=1;input.maxLength=500;input.placeholder="想跟朋友說什麼呢？";input.setAttribute("aria-label","聊天訊息");
       const status=document.createElement("p");status.setAttribute("role","status");
       const history=wm15History[person.id]||(wm15History[person.id]=[]);
       const make=(kind,value)=>{if(history.length>=100){status.textContent="本次練習已達100則訊息上限。";return false;}history.push({kind,value,time:new Date().toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit"})});paint();return true;};
@@ -1710,6 +1727,7 @@
         history.forEach(item=>{
           const bubble=document.createElement("div");bubble.className="wm15-bubble mine";
           if(item.kind==="audio"){const audio=document.createElement("audio");audio.controls=true;audio.src=item.value;bubble.append(audio);}
+          else if(item.kind==="picture"){const img=document.createElement("img");img.className="wm15-picture";img.src=item.value.src;img.alt=item.value.label;bubble.append(img);}
           else bubble.textContent=item.value;
           const t=document.createElement("small");t.textContent=item.time+"・練習訊息";bubble.append(t);log.append(bubble);
         });
@@ -1717,9 +1735,30 @@
       }
       const actions=document.createElement("div");actions.className="wm15-actions";
       const quick=document.createElement("div");quick.className="wm15-actions";quick.hidden=true;
-      ["早安呀！","謝謝您 ♡","今天好嗎？","祝您有美好的一天！"].forEach(t=>quick.append(button(t,()=>{input.value=t;input.focus();})));
-      const stickers=document.createElement("div");stickers.className="wm15-actions";stickers.hidden=true;
-      ["🧸 抱抱","🌷 送您花花","💗 喜歡","☀️ 早安","👏 好棒","😊 開心"].forEach(t=>stickers.append(button(t,()=>{if(confirm("加入這張練習貼圖？"))make("sticker",t);})));
+      ["早安呀！","謝謝您 ♡","今天好嗎？","祝您有美好的一天！"].forEach(t=>quick.append(button(t,()=>{input.value=t;quick.hidden=true;input.focus();})));
+      const stickers=document.createElement("div");stickers.className="wm15-stickers";stickers.hidden=true;
+      const preview=document.createElement("div");preview.className="wm15-preview";preview.hidden=true;
+      const labels=["早安！","一起聊天吧♡","想你喔♡","您真棒！","喝杯茶吧～","一起運動！","謝謝您♡","抱抱♡","一起唱歌♪","來畫畫吧！","下棋嗎？","晚安～"];
+      const sheet=new Image();
+      sheet.onload=()=>{
+        if(!alive)return;
+        labels.forEach((label,i)=>{
+          const w=sheet.naturalWidth/4,h=sheet.naturalHeight/3;
+          const canvas=document.createElement("canvas");canvas.width=Math.round(w);canvas.height=Math.round(h);
+          canvas.getContext("2d").drawImage(sheet,(i%4)*w,Math.floor(i/4)*h,w,h,0,0,canvas.width,canvas.height);
+          const src=canvas.toDataURL("image/png");
+          const b=button("",()=>{
+            stickers.hidden=true;preview.hidden=false;
+            const img=document.createElement("img");img.className="wm15-picture";img.src=src;img.alt=label;
+            const row=document.createElement("div");row.className="wm15-actions";
+            row.append(button("傳送貼圖",()=>{if(make("picture",{src,label})){preview.hidden=true;preview.replaceChildren();}},"primary"),button("取消",()=>{preview.hidden=true;preview.replaceChildren();stickers.hidden=false;}));
+            preview.replaceChildren(img,row);
+          });
+          b.setAttribute("aria-label",label);const img=document.createElement("img");img.className="wm15-picture";img.src=src;img.alt=label;b.append(img);stickers.append(b);
+        });
+      };
+      sheet.onerror=()=>{stickers.textContent="貼圖載入失敗，請重新開啟聊天室。";};
+      sheet.src="./417C31A4-4784-4BD7-A3BD-D301F1AE96CA.png";
       const recording=document.createElement("div");recording.className="wm15-record";recording.hidden=true;
       let recorder=null,stream=null,previewUrl=null,recordTimer=null,alive=true,recordGeneration=0;
       function release(){clearTimeout(recordTimer);recordTimer=null;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}}
@@ -1750,8 +1789,12 @@
           recordTimer=setTimeout(stop,30000);
         }catch{discard();status.textContent="無法使用麥克風，請確認 Safari 權限。";}
       }
-      actions.append(button("傳送文字",()=>{const t=input.value.trim();if(t&&make("text",t)){input.value="";status.textContent="已加入練習訊息。";}},"primary"),button("💬 建議回覆",()=>{quick.hidden=!quick.hidden;}),button("🎀 貼圖",()=>{stickers.hidden=!stickers.hidden;}),button("🎙️ 語音",record));
-      area.append(help,log,input,actions,quick,stickers,recording,status);
+      const composer=document.createElement("div");composer.className="wm15-composer";
+      composer.append(input,button("傳送",()=>{const t=input.value.trim();if(t&&make("text",t)){input.value="";status.textContent="已加入練習訊息。";}},"primary"));
+      actions.className="wm15-toolbar";
+      function toggle(which){const open=which.hidden;quick.hidden=true;stickers.hidden=true;preview.hidden=true;preview.replaceChildren();which.hidden=!open;}
+      actions.append(button("💬 建議回覆",()=>toggle(quick)),button("🎀 貼圖",()=>toggle(stickers)),button("🎙️ 語音",()=>{quick.hidden=true;stickers.hidden=true;preview.hidden=true;record();}));
+      area.append(log,composer,actions,quick,stickers,preview,recording,status);
       paint();
     }
     content.append(area);wm11Nav(1);wm11Scroll();
