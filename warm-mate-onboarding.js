@@ -296,21 +296,7 @@
   ];
 
   function speak() {
-    if (!("speechSynthesis" in window)) {
-      return;
-    }
-
-    speechSynthesis.cancel();
-
-    const voice = new SpeechSynthesisUtterance(
-      lessons[step].text
-    );
-
-    voice.lang = "zh-TW";
-    voice.rate = 0.85;
-
-    if(onEnd)voice.onend=onEnd;
-    speechSynthesis.speak(voice);
+    wm6Greeting(lessons[step].text);
   }
 
   function typeGuide(text) {
@@ -1414,7 +1400,7 @@
 
   // 暖暖個人化問候
 
-  let wmVoiceActive=null;
+  var wmVoiceActive;
   function wm6Greeting(text,onEnd) {
     if (!("speechSynthesis" in window)) return;
     const synth=window.speechSynthesis;
