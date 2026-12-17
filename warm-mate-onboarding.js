@@ -1154,12 +1154,11 @@
           setLocked(true);
 
           try {
-            const user =
-              await getDeviceUser(false);
-
-            const data = user
-              ? await readProfile(user)
-              : null;
+            error("正在確認會員資料，請稍候…");
+            const data = await wmReadDeadline((async () => {
+              const user = await getDeviceUser(false);
+              return user ? await readProfile(user) : null;
+            })());
 
             if (data?.onboarding_completed) {
               await showMember(data);
@@ -1240,17 +1239,27 @@
   // 重新開啟網站時確認登入狀態
   // ===================================
 
+  // Only bound read-only startup work; never time out a database write.
+  function wmReadDeadline(task, ms = 8000) {
+    let timer;
+    return Promise.race([
+      task,
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error("MEMBER_READ_TIMEOUT")), ms);
+      })
+    ]).finally(() => clearTimeout(timer));
+  }
+
   async function restoreMember() {
     setLocked(true);
+    error("正在確認會員狀態，請稍候…");
 
     try {
-      const user =
-        await getDeviceUser(false);
-
-      if (!user) return;
-
-      const data =
-        await readProfile(user);
+      const data = await wmReadDeadline((async () => {
+        const user = await getDeviceUser(false);
+        return user ? await readProfile(user) : null;
+      })());
+      error("");
 
       if (data?.onboarding_completed) {
         await showMember(data);
@@ -1258,7 +1267,7 @@
 
     } catch (e) {
       error(
-        "暫時無法確認會員資料，請重新整理。"
+        "暫時無法確認會員資料，可再次點選會員入口或體驗展示版。"
       );
 
     } finally {
@@ -2054,7 +2063,7 @@
   restoreMember();
 
   console.log(
-    "暖伴 2.1.2.3 精簡會員中心已載入"
+    "暖伴 2.1.2.4 操作修復已載入"
   );
 
 })();
