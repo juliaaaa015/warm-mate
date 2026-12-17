@@ -1971,7 +1971,7 @@
   const wm13Style = document.createElement("style");
   wm13Style.textContent = `
     #login #wm-member-help {display:block;width:auto;max-width:100%;min-height:44px;margin:4px 0 8px auto;padding:5px 12px;font-size:14px;}\n    #wm13-guide {box-sizing:border-box;width:100%;max-width:440px;margin:8px auto;padding:10px 12px;background:rgba(226,242,255,.94);border:1.5px solid #b4d9f0;border-radius:20px;color:#274b65;text-align:left}
-    #wm13-guide h3 {font-size:21px;margin:4px 0;color:#234f70}
+    #wm13-guide {scroll-margin-top:12px;}\n    #wm13-guide h3 {font-size:21px;margin:4px 0;color:#234f70}
     #wm13-guide p {font-size:18px;line-height:1.5;margin:6px 0;overflow-wrap:anywhere}
     #wm13-guide .wm13-controls {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
     #login #wm13-guide button {width:100%;max-width:none;margin:0;min-height:44px;font-size:15px;padding:5px}
@@ -1990,6 +1990,25 @@
     @media(prefers-reduced-motion:reduce){#login .wm13-focus{animation:none}}
   `;
   document.head.appendChild(wm13Style);
+  function wm29Follow(guide,target,anchor){
+    if(!target?.isConnected||!guide.box.isConnected)return;
+    const box=guide.box;
+    const align=()=>{
+      if(wm13Guide!==guide||guide.target!==target||!target.isConnected)return;
+      const viewport=window.visualViewport;
+      const top=viewport?.offsetTop||0;
+      const height=viewport?.height||window.innerHeight;
+      const nav=content.parentElement?.querySelector(".wm11-nav")||document.querySelector(".wm11-nav");
+      const bottom=Math.min(top+height-16,nav?.getBoundingClientRect().top||Infinity);
+      const a=box.getBoundingClientRect(),b=target.getBoundingClientRect();
+      const start=Math.min(a.top,b.top),end=Math.max(a.bottom,b.bottom);
+      if(end-start<=bottom-top-24){
+        if(end>bottom||start<top+12)box.scrollIntoView({block:"start",behavior:"auto"});
+      }else target.scrollIntoView({block:"center",behavior:"auto"});
+    };
+    requestAnimationFrame(()=>requestAnimationFrame(align));
+    setTimeout(align,250);
+  }
   async function wm27Lesson(feature,initial=0){
     wm13Close();
     if(feature===1){
@@ -2025,13 +2044,13 @@
       if(wm13Guide!==guide||!root.isConnected)return;
       clearTimeout(guide.timer);guide.target?.classList.remove("wm13-focus");
       const target=steps[i][2]();guide.target=target;target?.classList.add("wm13-focus");
-      const anchor=target?.closest(".wm15-composer,.wm15-toolbar,.wm11-feature")||target?.closest("label")||root;
+      const anchor=target?.closest(".wm15-composer,.wm15-toolbar,.wm11-feature")||((target?.parentElement===root)?target:target?.closest("label"))||root;
       anchor.before(box);
       progress.textContent="🧸 "+wm11Items[feature][1]+" · "+(i+1)+" / "+steps.length;
       title.textContent=steps[i][0];words.textContent="";prev.disabled=false;next.textContent=i===steps.length-1?(feature===5?"完成教學 ♡":"繼續下一項 ›"):"下一步 ›";
-      const chars=Array.from(steps[i][1]);let n=0;const type=()=>{if(wm13Guide!==guide)return;words.textContent=chars.slice(0,++n).join("");if(n<chars.length)guide.timer=setTimeout(type,45);};
+      const chars=Array.from(steps[i][1]);let n=0;const type=()=>{if(wm13Guide!==guide)return;words.textContent=chars.slice(0,++n).join("");if(n<chars.length)guide.timer=setTimeout(type,45);else wm29Follow(guide,target,anchor);};
       if(matchMedia("(prefers-reduced-motion: reduce)").matches)words.textContent=steps[i][1];else type();
-      box.scrollIntoView({block:"nearest"});say();
+      wm29Follow(guide,target,anchor);say();
     }
     paint();
   }
@@ -2059,18 +2078,18 @@
     function paint(){
       if(wm13Guide!==guide||!area.isConnected)return;
       clearTimeout(guide.timer);guide.target?.classList.remove("wm13-focus");
-      if(i===2)area.querySelector(".wm14-tabs")?.children[0]?.click();
+      if(i>=2)area.querySelector(".wm14-tabs")?.children[i-2]?.click();
       const target=steps[i][2]();guide.target=target;
       target?.classList.add("wm13-focus");
-      const anchor=target?.closest(".wm14-card,.wm14-tabs")||area.firstElementChild;
+      const anchor=i>=3?area.querySelector(".wm14-tabs")?.nextElementSibling:target?.closest(".wm14-card")||area.firstElementChild;
       if(anchor)anchor.before(box);else area.prepend(box);
       progress.textContent="🧸 朋友操作教學 · "+(i+1)+" / "+steps.length;
       title.textContent=steps[i][0];words.textContent="";
       prev.disabled=false;next.textContent=i===steps.length-1?"繼續聊天教學 ›":"下一步 ›";
       const chars=Array.from(steps[i][1]);let n=0;
-      const type=()=>{if(wm13Guide!==guide)return;words.textContent=chars.slice(0,++n).join("");if(n<chars.length)guide.timer=setTimeout(type,45);};
+      const type=()=>{if(wm13Guide!==guide)return;words.textContent=chars.slice(0,++n).join("");if(n<chars.length)guide.timer=setTimeout(type,45);else wm29Follow(guide,target,anchor);};
       if(matchMedia("(prefers-reduced-motion: reduce)").matches)words.textContent=steps[i][1];else type();
-      box.scrollIntoView({block:"nearest"});say();
+      wm29Follow(guide,target,anchor);say();
     }
     paint();
   }
