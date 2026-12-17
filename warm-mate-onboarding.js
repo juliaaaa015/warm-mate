@@ -1414,18 +1414,21 @@
 
   // 暖暖個人化問候
 
-  function wm6Greeting(text, onEnd) {
+  let wmVoiceActive=null;
+  function wm6Greeting(text,onEnd) {
     if (!("speechSynthesis" in window)) return;
-
-    speechSynthesis.cancel();
-
-    const voice =
-      new SpeechSynthesisUtterance(text);
-
-    voice.lang = "zh-TW";
-    voice.rate = 0.85;
-
-    speechSynthesis.speak(voice);
+    const synth=window.speechSynthesis;
+    synth.cancel();
+    const voice=new SpeechSynthesisUtterance(text);
+    wmVoiceActive=voice;
+    voice.lang="zh-TW";voice.rate=0.85;voice.volume=1;
+    const voices=synth.getVoices();
+    const selected=voices.find(v=>v.lang.toLowerCase()==="zh-tw");
+    if(selected)voice.voice=selected;
+    voice.onend=()=>{if(wmVoiceActive!==voice)return;wmVoiceActive=null;onEnd?.();};
+    voice.onerror=()=>{if(wmVoiceActive!==voice)return;wmVoiceActive=null;};
+    synth.resume();
+    synth.speak(voice);
   }
 
   // 隱藏原本的註冊操作鍵
@@ -2131,7 +2134,7 @@
     const guide={box,timer:null,target:null};
     wm13Guide=guide;
     const lessons=["一起認識新朋友。","一起練習聊天。","看看興趣社團。","看看相約活動。","看看生活分享。","看看個人資料。"];
-    const say=()=>wm6Greeting(lessons[i]);
+    const say=()=>{clearTimeout(guide.autoTimer);wm6Greeting(lessons[i],auto?()=>{if(wm13Guide===guide&&grid.isConnected)next.click();}:undefined);};
     const prev=button("‹ 上一步",()=>{if(i>0){i--;paint();}});
     const next=button("下一步 ›",()=>{if(i===0){wm26FriendLesson();return;}void wm27Lesson(i);},"primary");
     controls.append(prev,next);
@@ -2166,7 +2169,7 @@
       }
       if(auto){
         const advance=()=>{if(wm13Guide!==guide||!grid.isConnected)return;clearTimeout(guide.autoTimer);next.click();};
-        guide.autoTimer=setTimeout(advance,6500);
+        guide.autoTimer=setTimeout(()=>{if(wm13Guide===guide&&!speechSynthesis.speaking){words.textContent=message+"（若沒有聲音，請按再聽一次）";}},6500);
         wm6Greeting(lessons[i],advance);
       }else say();
     }
