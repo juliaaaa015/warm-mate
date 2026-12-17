@@ -1430,6 +1430,7 @@
   // 隱藏原本的註冊操作鍵
 
   function wm6MemberLayout(title, message) {
+    wm13Close();
     wm12GreetingVisible(true);
     panel.classList.remove("wm11-wide","wm12-compact-member");
     clearInterval(typingTimer);
@@ -1594,6 +1595,74 @@
     wm11Scroll();
   }
 
+  // 2.1.3: member-only guidance; never activates demo or social writes.
+  let wm13Guide = null;
+  function wm13Close() {
+    if (!wm13Guide) return;
+    clearTimeout(wm13Guide.timer);
+    wm13Guide.target?.classList.remove("wm13-focus");
+    wm13Guide.box.remove();
+    wm13Guide = null;
+    if ("speechSynthesis" in window) speechSynthesis.cancel();
+  }
+  const wm13Style = document.createElement("style");
+  wm13Style.textContent = `
+    #wm13-guide {margin:12px 0;padding:15px;background:rgba(226,242,255,.94);border:2px solid #b4d9f0;border-radius:28px;color:#274b65;text-align:left;box-shadow:0 3px 14px #729bb92b}
+    #wm13-guide h3 {font-size:22px;margin:5px 0;color:#234f70}
+    #wm13-guide p {font-size:19px;line-height:1.65;margin:8px 0;min-height:3em}
+    #wm13-guide .wm13-controls {display:flex;flex-wrap:wrap;gap:8px}
+    #login #wm13-guide button {flex:1 1 120px;max-width:none;margin:0;min-height:48px;font-size:17px;padding:8px}
+    #wm13-guide small {font-size:16px;font-weight:bold;color:#375d77}
+    #login .wm13-focus {outline:3px solid #dc9b42;outline-offset:2px;animation:wm13glow 2.5s ease-in-out infinite;font-weight:900!important}
+    @keyframes wm13glow {0%,100%{box-shadow:0 0 0 3px #ffe4a4}50%{box-shadow:0 0 0 5px #fff1bc,0 0 18px #eabf62}}
+    @media(prefers-reduced-motion:reduce){#login .wm13-focus{animation:none}}
+  `;
+  document.head.appendChild(wm13Style);
+  function wm13Start(grid) {
+    wm13Close();
+    const box=document.createElement("section");
+    box.id="wm13-guide";
+    box.setAttribute("aria-label","暖暖會員功能教學");
+    const progress=document.createElement("small");
+    const title=document.createElement("h3");
+    const words=document.createElement("p");
+    const controls=document.createElement("div");
+    controls.className="wm13-controls";
+    let i=0;
+    const guide={box,timer:null,target:null};
+    wm13Guide=guide;
+    const say=()=>wm6Greeting(title.textContent+"。"+wm11Items[i][3]+(i===5?"":" 這個功能目前尚未開放。"));
+    const prev=button("‹ 上一步",()=>{if(i>0){i--;paint();}});
+    const next=button("下一步 ›",()=>{if(i===5)wm13Close();else{i++;paint();}},"primary");
+    controls.append(prev,next,button("🔊 再聽一次",say),button("前往此功能",()=>{const n=i;wm13Close();wm11Go(n);}),button("結束教學",wm13Close));
+    box.append(progress,title,words,controls);
+    grid.before(box);
+    function paint(){
+      if(wm13Guide!==guide)return;
+      clearTimeout(guide.timer);
+      guide.target?.classList.remove("wm13-focus");
+      guide.target=grid.children[i];
+      guide.target?.classList.add("wm13-focus");
+      progress.textContent="🧸 暖暖小助手 · "+(i+1)+" / 6";
+      title.textContent=wm11Items[i][1];
+      const message=wm11Items[i][3]+(i===5?"":"（目前尚未開放）");
+      words.setAttribute("aria-label",message);
+      prev.disabled=i===0;
+      next.textContent=i===5?"完成教學 ♡":"下一步 ›";
+      words.textContent="";
+      const chars=Array.from(message);
+      let n=0;
+      if(matchMedia("(prefers-reduced-motion: reduce)").matches)words.textContent=message;
+      else {
+        const type=()=>{if(wm13Guide!==guide)return;words.textContent=chars.slice(0,++n).join("");if(n<chars.length)guide.timer=setTimeout(type,55);};
+        type();
+      }
+      say();
+    }
+    paint();
+    box.scrollIntoView({block:"nearest",behavior:"auto"});
+  }
+
   async function wm6Home() {
     if (!wm6Member || saving) return;
     const data=wm6Member;
@@ -1624,6 +1693,7 @@
       tile.append(emoji,document.createTextNode(label));
       grid.appendChild(tile);
     });
+    content.appendChild(button("🧸 暖暖陪您認識功能",()=>wm13Start(grid),"secondary"));
     content.appendChild(grid);
     const notice=document.createElement("p");
     notice.className="notice";
@@ -1983,6 +2053,7 @@
   const wm6OriginalMember = showMember;
 
   showMember = async function(data) {
+    wm13Close();
     panel.classList.remove("wm11-wide");
     panel.classList.add("wm12-compact-member");
     wm12GreetingVisible(false);
