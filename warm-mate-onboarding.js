@@ -1814,7 +1814,7 @@
     #login .wm15-area .wm15-roomtitle{margin:6px 0;font-size:24px}
   `;
   document.head.appendChild(wm15Style);
-  function wm15Chats(person){
+  function wm15Chats(person,tutorial=false){
     if(!wm6Member||saving)return;
     wm15Prepare();
     const message="這是聊天練習區。所有好友都是虛構的，訊息只留在目前頁面工作階段，不會傳送給其他人。";
@@ -1835,7 +1835,7 @@
       if(!friends.length){const empty=document.createElement("p");empty.textContent="目前沒有練習好友，請先到朋友功能接受邀請。";area.append(empty);}
       area.append(button("🤝 前往朋友",wm14Friends),button("🏠 返回首頁",wm6Home));
     }else{
-      if(wm14State[person.id]!=="friend"){wm15Chats();return;}
+      if(!tutorial&&wm14State[person.id]!=="friend"){wm15Chats();return;}
       const roomhead=document.createElement("div");roomhead.className="wm15-roomhead";roomhead.append(button("‹ 聊天名單",()=>wm15Chats()));
       const help=button("🧸 聽暖暖說明",()=>wm6Greeting("可以輸入文字、使用建議回覆、貼圖或錄音。錄音可以先試聽，再決定是否加入練習聊天室。"));
       roomhead.append(help);area.append(roomhead);
@@ -1973,16 +1973,24 @@
     #wm13-guide small {font-size:15px;font-weight:bold}
     #login #wm-onboarding .wm6-tile.wm13-focus {outline:3px solid #e9a52b!important;outline-offset:2px;animation:wm13glow 1.6s ease-in-out infinite!important;position:relative;z-index:2}
     #login .wm13-focus .wm13-label {display:inline-block;animation:wm13pop 1.6s ease-in-out infinite;color:#8d3054;font-weight:900}
-    #login #wm-onboarding .wm14-area .wm13-focus {outline:3px solid #e9a52b!important;outline-offset:2px;animation:wm13glow 1.6s ease-in-out infinite!important;scroll-margin-bottom:100px;}\n    #login #wm-onboarding .wm13-focus {outline:3px solid #e9a52b!important;outline-offset:2px;animation:wm13glow 1.6s ease-in-out infinite!important;scroll-margin-bottom:100px;}\n    @keyframes wm13pop {0%,100%{transform:scale(1)}50%{transform:scale(1.13);text-shadow:0 0 8px #fff,0 0 12px #f5bd38}}
+    #login #wm-onboarding .wm14-area .wm13-focus {outline:3px solid #e9a52b!important;outline-offset:2px;animation:wm13glow 1.6s ease-in-out infinite!important;scroll-margin-bottom:100px;}\n    #login #wm-onboarding .wm13-focus {outline:3px solid #e9a52b!important;outline-offset:2px;animation:wm13glow 1.6s ease-in-out infinite!important;scroll-margin-bottom:100px;}\n    #login #wm-onboarding .wm13-focus:not(input):not(textarea):not(select){position:relative;overflow:visible}
+    #login #wm-onboarding .wm13-focus:not(input):not(textarea):not(select)::before,
+    #login #wm-onboarding .wm13-focus:not(input):not(textarea):not(select)::after{content:"✧";position:absolute;z-index:3;color:#e9a52b;font-size:32px;line-height:1;pointer-events:none;text-shadow:0 0 8px white,0 0 12px #ffcf57;animation:wm13star 1.6s ease-in-out infinite}
+    #login #wm-onboarding .wm13-focus::before{top:-12px;left:-8px}
+    #login #wm-onboarding .wm13-focus::after{bottom:-10px;right:-8px;animation-delay:.35s}
+    @keyframes wm13star{0%,100%{opacity:.65;transform:scale(.8)}50%{opacity:1;transform:scale(1.2)}}
+    @media(prefers-reduced-motion:reduce){#login #wm-onboarding .wm13-focus::before,#login #wm-onboarding .wm13-focus::after{animation:none}}
+    @keyframes wm13pop {0%,100%{transform:scale(1)}50%{transform:scale(1.13);text-shadow:0 0 8px #fff,0 0 12px #f5bd38}}
     @keyframes wm13glow {0%,100%{box-shadow:0 0 0 3px #ffe4a4}50%{box-shadow:0 0 0 5px #fff1bc,0 0 22px #eabf62}}
     @media(prefers-reduced-motion:reduce){#login .wm13-focus{animation:none}}
   `;
   document.head.appendChild(wm13Style);
-  async function wm27Lesson(feature){
+  async function wm27Lesson(feature,initial=0){
     wm13Close();
     if(feature===1){
-      const person=wm14People.find(p=>wm14State[p.id]==="friend");
-      wm15Chats(person);
+      wm15Prepare();
+      const person=wm14People.find(p=>wm14State[p.id]==="friend")||wm14People[3];
+      wm15Chats(person,true);
     }else if(feature===5){await wm6EditProfile();}
     else wm11Go(feature);
     const root=content.querySelector(feature===1?".wm15-area":feature===5?".wm6-editor":".wm11-feature");
@@ -2003,26 +2011,26 @@
     ]:[[wm11Items[feature][1],"此功能尚未開放，暖暖會在功能完成後再帶您實際操作。",()=>root]];
     const box=document.createElement("section");box.id="wm13-guide";
     const progress=document.createElement("small"),title=document.createElement("h3"),words=document.createElement("p"),controls=document.createElement("div");controls.className="wm13-controls";
-    let i=0;const guide={box,timer:null,target:null};wm13Guide=guide;
+    let i=Math.min(initial,steps.length-1);const guide={box,timer:null,target:null};wm13Guide=guide;
     const say=()=>wm6Greeting(steps[i][0]+"。"+steps[i][1]);
-    const prev=button("‹ 上一步",()=>{if(i>0){i--;paint();}});
-    const next=button("下一步 ›",async()=>{if(i<steps.length-1){i++;paint();return;}wm13Close();await wm6Home();const grid=content.querySelector(".wm6-grid");if(grid&&feature<5)wm13Start(grid,feature+1);},"primary");
+    const prev=button("‹ 上一步",()=>{if(i>0){i--;paint();}else if(feature===1){wm26FriendLesson(5);}else{void wm27Lesson(feature-1,99);}});
+    const next=button("下一步 ›",async()=>{if(i<steps.length-1){i++;paint();return;}wm13Close();if(feature<5){await wm27Lesson(feature+1);}else await wm6Home();},"primary");
     controls.append(prev,next,button("🔊 再聽一次",say),button("結束教學",wm13Close));box.append(progress,title,words,controls);
     function paint(){
       if(wm13Guide!==guide||!root.isConnected)return;
       clearTimeout(guide.timer);guide.target?.classList.remove("wm13-focus");
       const target=steps[i][2]();guide.target=target;target?.classList.add("wm13-focus");
-      const anchor=target?.closest(".wm15-composer,.wm15-toolbar,.wm6-editor,.wm11-feature")||root;
+      const anchor=target?.closest(".wm15-composer,.wm15-toolbar,.wm11-feature")||target?.closest("label")||root;
       anchor.before(box);
       progress.textContent="🧸 "+wm11Items[feature][1]+" · "+(i+1)+" / "+steps.length;
-      title.textContent=steps[i][0];words.textContent="";prev.disabled=i===0;next.textContent=i===steps.length-1?(feature===5?"完成教學 ♡":"繼續下一項 ›"):"下一步 ›";
+      title.textContent=steps[i][0];words.textContent="";prev.disabled=false;next.textContent=i===steps.length-1?(feature===5?"完成教學 ♡":"繼續下一項 ›"):"下一步 ›";
       const chars=Array.from(steps[i][1]);let n=0;const type=()=>{if(wm13Guide!==guide)return;words.textContent=chars.slice(0,++n).join("");if(n<chars.length)guide.timer=setTimeout(type,45);};
       if(matchMedia("(prefers-reduced-motion: reduce)").matches)words.textContent=steps[i][1];else type();
       box.scrollIntoView({block:"nearest"});say();
     }
     paint();
   }
-  function wm26FriendLesson(){
+  function wm26FriendLesson(initial=0){
     wm13Close();
     wm11Go(0);
     const area=content.querySelector(".wm14-area");
@@ -2037,10 +2045,10 @@
     ];
     const box=document.createElement("section");box.id="wm13-guide";
     const progress=document.createElement("small"),title=document.createElement("h3"),words=document.createElement("p"),controls=document.createElement("div");controls.className="wm13-controls";
-    let i=0;const guide={box,timer:null,target:null};wm13Guide=guide;
+    let i=Math.min(initial,steps.length-1);const guide={box,timer:null,target:null};wm13Guide=guide;
     const say=()=>wm6Greeting(steps[i][0]+"。"+steps[i][1]);
     const prev=button("‹ 上一步",()=>{if(i>0){i--;paint();}});
-    const next=button("下一步 ›",()=>{if(i<steps.length-1){i++;paint();}else{wm13Close();void wm6Home().then(()=>{const grid=content.querySelector(".wm6-grid");if(grid)wm13Start(grid,1);});}},"primary");
+    const next=button("下一步 ›",()=>{if(i<steps.length-1){i++;paint();}else{wm13Close();void wm27Lesson(1);}},"primary");
     controls.append(prev,next,button("🔊 再聽一次",say),button("結束教學",wm13Close));
     box.append(progress,title,words,controls);
     function paint(){
