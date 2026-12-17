@@ -1858,7 +1858,7 @@
       }
       const actions=document.createElement("div");actions.className="wm15-actions";
       const quick=document.createElement("div");quick.className="wm15-actions wm15-quick";quick.hidden=true;
-      ["早安呀！","吃飽了嗎？","今天好嗎？","謝謝您 ♡","晚安～","祝您有美好的一天！"].forEach(t=>quick.append(button(t,()=>{input.value=t;quick.hidden=true;input.focus();})));
+      ["早安呀！","吃飽了嗎？","今天好嗎？","謝謝您 ♡","晚安～","祝您有美好的一天！"].forEach(t=>quick.append(button(t,()=>{input.value=t;quick.hidden=true;if(tutorial&&area.wmTourAdvance?.("quick"))input.blur();else input.focus();})));
       const stickers=document.createElement("div");stickers.className="wm15-stickers";stickers.hidden=true;
       const preview=document.createElement("div");preview.className="wm15-preview";preview.hidden=true;
       const labels=["早安！","一起聊天吧♡","想你喔♡","您真棒！","喝杯茶吧～","一起運動！","謝謝您♡","抱抱♡","一起唱歌♪","來畫畫吧！","下棋嗎？","晚安～"];
@@ -1874,7 +1874,7 @@
             stickers.hidden=true;preview.hidden=false;
             const img=document.createElement("img");img.className="wm15-picture";img.src=src;img.alt=label;
             const row=document.createElement("div");row.className="wm15-actions";
-            row.append(button("傳送貼圖",()=>{if(make("picture",{src,label})){preview.hidden=true;preview.replaceChildren();}},"primary"),button("取消",()=>{preview.hidden=true;preview.replaceChildren();stickers.hidden=false;}));
+            row.append(button("傳送貼圖",()=>{if(make("picture",{src,label})){preview.hidden=true;preview.replaceChildren();if(tutorial)area.wmTourAdvance?.("sticker");}},"primary"),button("取消",()=>{preview.hidden=true;preview.replaceChildren();stickers.hidden=false;}));
             preview.replaceChildren(img,row);
           });
           b.setAttribute("aria-label",label);const img=document.createElement("img");img.className="wm15-picture";img.src=src;img.alt=label;b.append(img);stickers.append(b);
@@ -1905,7 +1905,7 @@
             previewUrl=URL.createObjectURL(blob);
             const audio=document.createElement("audio");audio.controls=true;audio.src=previewUrl;
             const label=document.createElement("p");label.textContent="先試聽，再決定是否加入練習訊息。";
-            recording.replaceChildren(label,audio,button("加入語音訊息",()=>{const url=previewUrl;if(url&&make("audio",url)){previewUrl=null;discard();status.textContent="已加入練習語音。";}},"primary"),button("取消錄音",discard));
+            recording.replaceChildren(label,audio,button("加入語音訊息",()=>{const url=previewUrl;if(url&&make("audio",url)){previewUrl=null;discard();status.textContent="已加入練習語音。";if(tutorial)area.wmTourAdvance?.("voice");}},"primary"),button("取消錄音",discard));
           };
           recorder.onerror=()=>{discard();status.textContent="錄音失敗，請再試一次。";};
           recorder.start();recording.hidden=false;recording.replaceChildren(document.createTextNode("🔴 錄音中（最多30秒）"),button("停止錄音",stop,"primary"),button("取消錄音",discard));
@@ -1913,7 +1913,7 @@
         }catch{discard();status.textContent="無法使用麥克風，請確認 Safari 權限。";}
       }
       const composer=document.createElement("div");composer.className="wm15-composer";
-      composer.append(input,button("傳送",()=>{const t=input.value.trim();if(t&&make("text",t)){input.value="";status.textContent="已加入練習訊息。";}},"primary"));
+      composer.append(input,button("傳送",()=>{const t=input.value.trim();if(t&&make("text",t)){input.value="";status.textContent="已加入練習訊息。";if(tutorial)area.wmTourAdvance?.("send");}},"primary"));
       actions.className="wm15-toolbar";
       function toggle(which){const open=which.hidden;quick.hidden=true;stickers.hidden=true;preview.hidden=true;preview.replaceChildren();which.hidden=!open;}
       actions.append(button("💬 建議回覆",()=>toggle(quick)),button("🎀 貼圖",()=>toggle(stickers)),button("🎙️ 語音",()=>{quick.hidden=true;stickers.hidden=true;preview.hidden=true;record();}));
@@ -2042,8 +2042,8 @@
     const findButton=(label)=>Array.from(content.querySelectorAll("button")).find(b=>b.textContent.includes(label));
     const steps=feature===1?(root.querySelector(".wm15-input")?[
       ["輸入訊息","在這裡輸入想說的話。",()=>root.querySelector(".wm15-input")],
-      ["建議回覆","點選常用問候語，就能填入訊息。",()=>findButton("建議回覆")],
-      ["貼圖","選擇喜歡的貼圖，確認後再傳送。",()=>findButton("貼圖")],
+      ["建議回覆","請選一句問候語，暖暖就會帶您學習貼圖。",()=>findButton("建議回覆")],
+      ["貼圖","請選擇喜歡的貼圖，確認傳送後就會進入語音教學。",()=>findButton("貼圖")],
       ["語音","點選語音開始錄音，停止後可以試聽或取消。暖暖不會替您開啟麥克風。",()=>findButton("語音")],
       ["傳送","確認文字後按傳送。這裡是虛構好友練習區。",()=>root.querySelector(".wm15-composer button")]
     ]:[["聊天練習","目前沒有練習好友。請先到朋友練習區加入虛構好友，再回來學習聊天。",()=>findButton("前往朋友")]]):feature===5?[
@@ -2059,6 +2059,7 @@
     const say=()=>wm6Greeting(steps[i][0]+"。"+steps[i][1]);
     const prev=button("‹ 上一步",()=>{if(i>0){i--;paint();}else if(feature===1){wm26FriendLesson(5);}else{void wm27Lesson(feature-1,99);}});
     const next=button("下一步 ›",async()=>{if(i<steps.length-1){i++;paint();return;}wm13Close();if(feature<5){await wm27Lesson(feature+1);}else {wm28Done();await wm6Home();}},"primary");
+    if(feature===1)root.wmTourAdvance=(kind)=>{if(wm13Guide!==guide||!root.isConnected)return false;const expected={quick:1,sticker:2,voice:3,send:4};if(expected[kind]!==i)return false;next.click();return true;};
     controls.append(prev,next,button("🔊 再聽一次",say),button("結束教學",wm28Finish));box.append(progress,title,words,controls);
     function paint(){
       if(wm13Guide!==guide||!root.isConnected)return;
