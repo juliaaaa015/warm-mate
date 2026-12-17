@@ -1430,6 +1430,7 @@
   // 隱藏原本的註冊操作鍵
 
   function wm6MemberLayout(title, message) {
+    wm15Close();
     wm13Close();
     wm12GreetingVisible(true);
     panel.classList.remove("wm11-wide","wm12-compact-member");
@@ -1472,7 +1473,7 @@
   // 暖伴 2.1.1：獨立會員首頁及功能導覽（社交功能仍未開放）
   const wm11Items = [
     ["🤝","認識新朋友","朋友","您可以在這裡練習搜尋朋友、邀請與管理好友。"],
-    ["💬","我的聊天","聊天","未來可在這裡與已加入的好友聊天。"],
+    ["💬","我的聊天","聊天","您可以和虛構好友練習文字、貼圖和語音聊天。"],
     ["🎨","興趣社團","社團","未來可在這裡探索自己喜歡的興趣社團。"],
     ["📅","相約活動","活動","未來可在這裡查看活動與報名資訊。"],
     ["📷","生活分享","分享","未來可在這裡分享生活點滴。"],
@@ -1651,10 +1652,116 @@
     content.append(area);wm11Nav(0);paint();wm11Scroll();
   }
 
+  // 2.1.5: private, fictional chat practice. Nothing is transmitted or persisted.
+  let wm15Owner=null, wm15History={}, wm15Cleanup=null;
+  function wm15Close(){if(wm15Cleanup){const cleanup=wm15Cleanup;wm15Cleanup=null;cleanup();}}
+  function wm15Prepare(){
+    if(wm14Owner!==wm6Member){wm14Owner=wm6Member;wm14State={"WM-1003":"incoming","WM-1004":"friend"};}
+    if(wm15Owner!==wm6Member){Object.values(wm15History).flat().forEach(item=>{if(item.kind==="audio")URL.revokeObjectURL(item.value);});wm15Owner=wm6Member;wm15History={};}
+  }
+  const wm15Style=document.createElement("style");
+  wm15Style.textContent=`
+    .wm15-area{text-align:left;color:#754353}
+    .wm15-area h2{margin:14px 0 8px;font-size:26px}
+    .wm15-messages{background:#fff9f4;border:2px dashed #edc2d2;border-radius:24px;padding:12px;min-height:180px;max-height:360px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+    .wm15-bubble{align-self:flex-start;max-width:88%;padding:12px 15px;border-radius:22px 22px 22px 5px;background:#fff;color:#654651;overflow-wrap:anywhere;font-size:19px;line-height:1.5}
+    .wm15-bubble.mine{align-self:flex-end;border-radius:22px 22px 5px 22px;background:#f8dbe7}
+    .wm15-bubble small{display:block;font-size:13px;color:#795964;margin-top:5px}
+    .wm15-bubble audio,.wm15-record audio{width:min(250px,100%);display:block;margin:8px 0}
+    .wm15-actions{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+    #login .wm15-actions button{flex:1 1 110px;max-width:none;margin:0;min-height:48px;padding:8px;font-size:17px}
+    .wm15-input{width:100%;border:2px solid #e6b7ca;border-radius:20px;padding:12px;font-size:19px;background:white;color:#654651;resize:vertical}
+    .wm15-record{padding:10px;border-radius:18px;background:#e7f3ff}
+    .wm15-area [hidden]{display:none!important}
+  `;
+  document.head.appendChild(wm15Style);
+  function wm15Chats(person){
+    if(!wm6Member||saving)return;
+    wm15Prepare();
+    const message="這是聊天練習區。所有好友都是虛構的，訊息只留在目前頁面工作階段，不會傳送給其他人。";
+    wm6MemberLayout("我的聊天",message);
+    panel.classList.add("wm11-wide");wm11Header(message);
+    const area=document.createElement("section");area.className="wm15-area";
+    const heading=document.createElement("h2");heading.textContent=person?person.icon+" "+person.name:"💬 我的聊天";
+    const notice=document.createElement("p");notice.className="notice";notice.textContent="🌷 虛構好友聊天練習・重新整理後清除。請勿輸入真實個資。";
+    area.append(heading,notice);
+    if(!person){
+      const friends=wm14People.filter(p=>wm14State[p.id]==="friend");
+      friends.forEach(p=>{
+        const card=document.createElement("div");card.className="wm14-card";
+        const b=button(p.icon+" "+p.name+"　›",()=>wm15Chats(p),"secondary");
+        const count=document.createElement("small");count.textContent=(wm15History[p.id]?.length||0)+" 則練習訊息";
+        card.append(b,count);area.append(card);
+      });
+      if(!friends.length){const empty=document.createElement("p");empty.textContent="目前沒有練習好友，請先到朋友功能接受邀請。";area.append(empty);}
+      area.append(button("🤝 前往朋友",wm14Friends),button("🏠 返回首頁",wm6Home));
+    }else{
+      if(wm14State[person.id]!=="friend"){wm15Chats();return;}
+      area.append(button("‹ 返回聊天名單",()=>wm15Chats()));
+      const help=button("🧸 聽暖暖說明",()=>wm6Greeting("可以輸入文字、使用建議回覆、貼圖或錄音。錄音可以先試聽，再決定是否加入練習聊天室。"));
+      const log=document.createElement("div");log.className="wm15-messages";log.setAttribute("role","log");log.setAttribute("aria-label","練習聊天紀錄");
+      const input=document.createElement("textarea");input.className="wm15-input";input.rows=2;input.maxLength=500;input.placeholder="想跟朋友說什麼呢？";input.setAttribute("aria-label","聊天訊息");
+      const status=document.createElement("p");status.setAttribute("role","status");
+      const history=wm15History[person.id]||(wm15History[person.id]=[]);
+      const make=(kind,value)=>{if(history.length>=100){status.textContent="本次練習已達100則訊息上限。";return false;}history.push({kind,value,time:new Date().toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit"})});paint();return true;};
+      function paint(){
+        log.replaceChildren();
+        const hello=document.createElement("div");hello.className="wm15-bubble";hello.textContent="您好呀！這是暖伴的練習聊天室 ♡";log.append(hello);
+        history.forEach(item=>{
+          const bubble=document.createElement("div");bubble.className="wm15-bubble mine";
+          if(item.kind==="audio"){const audio=document.createElement("audio");audio.controls=true;audio.src=item.value;bubble.append(audio);}
+          else bubble.textContent=item.value;
+          const t=document.createElement("small");t.textContent=item.time+"・練習訊息";bubble.append(t);log.append(bubble);
+        });
+        log.scrollTop=log.scrollHeight;
+      }
+      const actions=document.createElement("div");actions.className="wm15-actions";
+      const quick=document.createElement("div");quick.className="wm15-actions";quick.hidden=true;
+      ["早安呀！","謝謝您 ♡","今天好嗎？","祝您有美好的一天！"].forEach(t=>quick.append(button(t,()=>{input.value=t;input.focus();})));
+      const stickers=document.createElement("div");stickers.className="wm15-actions";stickers.hidden=true;
+      ["🧸 抱抱","🌷 送您花花","💗 喜歡","☀️ 早安","👏 好棒","😊 開心"].forEach(t=>stickers.append(button(t,()=>{if(confirm("加入這張練習貼圖？"))make("sticker",t);})));
+      const recording=document.createElement("div");recording.className="wm15-record";recording.hidden=true;
+      let recorder=null,stream=null,previewUrl=null,recordTimer=null,alive=true,recordGeneration=0;
+      function release(){clearTimeout(recordTimer);recordTimer=null;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}}
+      function discard(){recordGeneration++;if(recorder&&recorder.state!=="inactive")recorder.stop();recorder=null;release();if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=null;recording.replaceChildren();recording.hidden=true;}
+      wm15Cleanup=()=>{alive=false;discard();};
+      function stop(){if(recorder?.state==="recording")recorder.stop();}
+      async function record(){
+        if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){status.textContent="此瀏覽器不支援錄音，仍可使用文字與貼圖。";return;}
+        if(recorder?.state==="recording"){stop();return;}
+        discard();const generation=recordGeneration;
+        try{
+          const incoming=await navigator.mediaDevices.getUserMedia({audio:true});
+          if(!alive||generation!==recordGeneration){incoming.getTracks().forEach(t=>t.stop());return;}
+          stream=incoming;const chunks=[];recorder=new MediaRecorder(stream);
+          recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+          recorder.onstop=()=>{
+            if(!alive||generation!==recordGeneration)return;
+            release();recorder=null;
+            if(!chunks.length){discard();status.textContent="未錄到聲音，請再試一次。";return;}
+            const blob=new Blob(chunks,{type:chunks[0].type||"audio/mp4"});
+            previewUrl=URL.createObjectURL(blob);
+            const audio=document.createElement("audio");audio.controls=true;audio.src=previewUrl;
+            const label=document.createElement("p");label.textContent="先試聽，再決定是否加入練習訊息。";
+            recording.replaceChildren(label,audio,button("加入語音訊息",()=>{const url=previewUrl;if(url&&make("audio",url)){previewUrl=null;discard();status.textContent="已加入練習語音。";}},"primary"),button("取消錄音",discard));
+          };
+          recorder.onerror=()=>{discard();status.textContent="錄音失敗，請再試一次。";};
+          recorder.start();recording.hidden=false;recording.replaceChildren(document.createTextNode("🔴 錄音中（最多30秒）"),button("停止錄音",stop,"primary"),button("取消錄音",discard));
+          recordTimer=setTimeout(stop,30000);
+        }catch{discard();status.textContent="無法使用麥克風，請確認 Safari 權限。";}
+      }
+      actions.append(button("傳送文字",()=>{const t=input.value.trim();if(t&&make("text",t)){input.value="";status.textContent="已加入練習訊息。";}},"primary"),button("💬 建議回覆",()=>{quick.hidden=!quick.hidden;}),button("🎀 貼圖",()=>{stickers.hidden=!stickers.hidden;}),button("🎙️ 語音",record));
+      area.append(help,log,input,actions,quick,stickers,recording,status);
+      paint();
+    }
+    content.append(area);wm11Nav(1);wm11Scroll();
+  }
+
   function wm11Go(i) {
     if (!wm6Member || saving) return;
     if (i===-1) {wm6Home();return;}
     if (i===0) {wm14Friends();return;}
+    if (i===1) {wm15Chats();return;}
     if (i===5) {wm6EditProfile();wm11Scroll();return;}
     const [icon,label,short,description]=wm11Items[i];
     const message=label+"目前尚未開放。您可以返回首頁繼續探索。";
@@ -1716,7 +1823,7 @@
     let i=0;
     const guide={box,timer:null,target:null};
     wm13Guide=guide;
-    const say=()=>wm6Greeting(title.textContent+"。"+wm11Items[i][3]+((i===5||i===0)?"":" 這個功能目前尚未開放。"));
+    const say=()=>wm6Greeting(title.textContent+"。"+wm11Items[i][3]+((i===5||i===0||i===1)?"":" 這個功能目前尚未開放。"));
     const prev=button("‹ 上一步",()=>{if(i>0){i--;paint();}});
     const next=button("下一步 ›",()=>{if(i===5)wm13Close();else{i++;paint();}},"primary");
     controls.append(prev,next,button("🔊 再聽一次",say),button("前往此功能",()=>{const n=i;wm13Close();wm11Go(n);}),button("結束教學",wm13Close));
@@ -1730,7 +1837,7 @@
       guide.target?.classList.add("wm13-focus");
       progress.textContent="🧸 暖暖小助手 · "+(i+1)+" / 6";
       title.textContent=wm11Items[i][1];
-      const message=wm11Items[i][3]+((i===5||i===0)?"":"（目前尚未開放）");
+      const message=wm11Items[i][3]+((i===5||i===0||i===1)?"":"（目前尚未開放）");
       words.setAttribute("aria-label",message);
       prev.disabled=i===0;
       next.textContent=i===5?"完成教學 ♡":"下一步 ›";
@@ -1782,7 +1889,7 @@
     content.appendChild(grid);
     const notice=document.createElement("p");
     notice.className="notice";
-    notice.textContent="🌷 會員測試版：可編輯自己的資料，朋友功能可使用虛構資料練習，其餘社交功能尚未開放。";
+    notice.textContent="🌷 會員測試版：可編輯自己的資料，朋友與聊天功能可使用虛構資料練習，其餘社交功能尚未開放。";
     content.append(notice,button("‹ 返回會員中心",()=>{if(!saving)showMember(wm6Member);},"secondary wm11-return"));
     wm11Nav(-1);
     wm11Scroll();
@@ -2138,6 +2245,7 @@
   const wm6OriginalMember = showMember;
 
   showMember = async function(data) {
+    wm15Close();
     wm13Close();
     panel.classList.remove("wm11-wide");
     panel.classList.add("wm12-compact-member");
