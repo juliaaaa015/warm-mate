@@ -1471,7 +1471,7 @@
 
   // 暖伴 2.1.1：獨立會員首頁及功能導覽（社交功能仍未開放）
   const wm11Items = [
-    ["🤝","認識新朋友","朋友","未來可在這裡認識新朋友，並管理自己的好友。"],
+    ["🤝","認識新朋友","朋友","您可以在這裡練習搜尋朋友、邀請與管理好友。"],
     ["💬","我的聊天","聊天","未來可在這裡與已加入的好友聊天。"],
     ["🎨","興趣社團","社團","未來可在這裡探索自己喜歡的興趣社團。"],
     ["📅","相約活動","活動","未來可在這裡查看活動與報名資訊。"],
@@ -1567,9 +1567,94 @@
     content.appendChild(nav);
   }
 
+  // 2.1.4: fictional friend prototype, session memory only, no database calls.
+  const wm14People=[
+    {id:"WM-1001",name:"小花阿姨",icon:"🌷",interest:"園藝、散步"},
+    {id:"WM-1002",name:"阿福伯伯",icon:"🧢",interest:"下棋、音樂"},
+    {id:"WM-1003",name:"美美阿姨",icon:"🌼",interest:"畫畫、唱歌"},
+    {id:"WM-1004",name:"陽光叔叔",icon:"🌞",interest:"運動、旅行"}
+  ];
+  let wm14Owner=null, wm14State={};
+  const wm14Style=document.createElement("style");
+  wm14Style.textContent=`
+    .wm14-area{text-align:left;color:#754353}
+    .wm14-area h2{margin:14px 0 8px;font-size:26px}
+    .wm14-area p{line-height:1.6}
+    .wm14-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0}
+    #login .wm14-tabs button{margin:0;max-width:none;min-height:56px;font-size:17px;padding:8px 3px}
+    #login .wm14-tabs button[aria-pressed=true]{background:#a74e70;color:white}
+    .wm14-search{width:100%;box-sizing:border-box;border:2px solid #e5bdcd;border-radius:16px;padding:13px;font-size:19px;background:white;color:#613c49}
+    .wm14-card{border:2px dashed #e8becd;border-radius:24px;background:#fff9f2;padding:16px;margin:12px 0;display:grid;gap:8px}
+    .wm14-person{display:flex;align-items:center;gap:14px}
+    .wm14-avatar{width:64px;height:64px;flex:none;display:grid;place-items:center;border-radius:50%;background:#f7dce8;font-size:36px}
+    .wm14-name{font-size:22px;font-weight:bold;overflow-wrap:anywhere}
+    .wm14-meta{font-size:17px;line-height:1.6}
+    .wm14-actions{display:flex;flex-wrap:wrap;gap:8px}
+    #login .wm14-actions button{flex:1 1 125px;max-width:none;margin:0;min-height:48px;font-size:17px;padding:9px}
+    .wm14-help{background:#e7f3ff;border-radius:22px;padding:14px;color:#274b65}
+    .wm14-status{min-height:1.6em;font-weight:bold;color:#8d365b}
+    @media(max-width:380px){#login .wm14-tabs button{font-size:15px}}
+  `;
+  document.head.appendChild(wm14Style);
+  function wm14Friends(){
+    if(!wm6Member||saving)return;
+    if(wm14Owner!==wm6Member){wm14Owner=wm6Member;wm14State={"WM-1003":"incoming","WM-1004":"friend"};}
+    const message="這裡可以練習認識新朋友。這些都是虛構人物，不會真的送出邀請。";
+    wm6MemberLayout("認識新朋友",message);
+    panel.classList.add("wm11-wide");
+    wm11Header(message);
+    const area=document.createElement("section");area.className="wm14-area";
+    const h=document.createElement("h2");h.textContent="🤝 認識新朋友";
+    const warning=document.createElement("p");warning.className="notice";warning.textContent="🌷 操作練習版・全部為虛構好友，離開或重新整理後可能重置，不會傳送任何真實邀請。";
+    const help=document.createElement("div");help.className="wm14-help";help.textContent="🧸 暖暖：可以搜尋名字或好友代碼，找到喜歡的朋友，再按下邀請。";
+    help.append(button("🔊 聽暖暖說明",()=>wm6Greeting(help.firstChild.textContent),"secondary"));
+    const tabs=document.createElement("div");tabs.className="wm14-tabs";
+    const search=document.createElement("input");search.className="wm14-search";search.type="search";search.placeholder="搜尋名字或好友代碼";search.setAttribute("aria-label","搜尋朋友");
+    const status=document.createElement("p");status.className="wm14-status";status.setAttribute("role","status");
+    const list=document.createElement("div");let tab=0;
+    const tabButtons=["🔍 找朋友","💌 好友申請","👥 我的好友"].map((label,i)=>button(label,()=>{tab=i;status.textContent="";paint();},"secondary"));
+    tabs.append(...tabButtons);
+    function paint(){
+      tabButtons.forEach((b,i)=>b.setAttribute("aria-pressed",String(i===tab)));
+      search.hidden=tab!==0;
+      list.replaceChildren();
+      const q=search.value.trim().toLowerCase();
+      const people=wm14People.filter(p=>{
+        const st=wm14State[p.id];
+        if(st==="blocked"||st==="reported")return false;
+        if(tab===1)return st==="incoming";
+        if(tab===2)return st==="friend";
+        return st!=="friend"&&st!=="incoming"&&(!q||(p.name+" "+p.id).toLowerCase().includes(q));
+      });
+      if(!people.length){const empty=document.createElement("p");empty.textContent=["找不到符合的朋友。","目前沒有新的好友申請。","目前沒有好友。"][tab];list.append(empty);}
+      people.forEach(p=>{
+        const card=document.createElement("article");card.className="wm14-card";
+        const row=document.createElement("div");row.className="wm14-person";
+        const avatar=document.createElement("span");avatar.className="wm14-avatar";avatar.textContent=p.icon;
+        const detail=document.createElement("div");
+        const name=document.createElement("div");name.className="wm14-name";name.textContent=p.name;
+        const meta=document.createElement("div");meta.className="wm14-meta";meta.textContent=p.interest+" · "+p.id;
+        detail.append(name,meta);row.append(avatar,detail);card.append(row);
+        const actions=document.createElement("div");actions.className="wm14-actions";
+        const change=(state,msg)=>{wm14State[p.id]=state;status.textContent=msg;paint();};
+        const st=wm14State[p.id];
+        if(tab===1){actions.append(button("💗 接受",()=>change("friend","已練習接受 "+p.name+" 的邀請"),"primary"),button("婉拒",()=>change("declined","已婉拒練習邀請"),"secondary"));}
+        else if(tab===2){actions.append(button("移除好友",()=>{if(confirm("移除這位練習好友？"))change("","已移除練習好友");},"secondary"));}
+        else if(st==="pending"){actions.append(button("取消邀請",()=>change("","已取消練習邀請"),"secondary"));const pending=document.createElement("p");pending.textContent="💌 已送出練習邀請";card.append(pending);}
+        else{actions.append(button("💌 加為好友",()=>change("pending","已送出練習邀請給 "+p.name),"primary"));}
+        actions.append(button("封鎖",()=>{if(confirm("封鎖這位虛構好友？"))change("blocked","已練習封鎖");},"secondary"),button("檢舉",()=>{if(confirm("送出模擬檢舉？不會傳送真實資料。"))change("reported","已完成模擬檢舉");},"secondary"));
+        card.append(actions);list.append(card);
+      });
+    }
+    search.addEventListener("input",paint);
+    area.append(h,warning,help,tabs,search,status,list,button("🏠 返回首頁",wm6Home,"secondary wm11-return"));
+    content.append(area);wm11Nav(0);paint();wm11Scroll();
+  }
+
   function wm11Go(i) {
     if (!wm6Member || saving) return;
     if (i===-1) {wm6Home();return;}
+    if (i===0) {wm14Friends();return;}
     if (i===5) {wm6EditProfile();wm11Scroll();return;}
     const [icon,label,short,description]=wm11Items[i];
     const message=label+"目前尚未開放。您可以返回首頁繼續探索。";
@@ -1631,7 +1716,7 @@
     let i=0;
     const guide={box,timer:null,target:null};
     wm13Guide=guide;
-    const say=()=>wm6Greeting(title.textContent+"。"+wm11Items[i][3]+(i===5?"":" 這個功能目前尚未開放。"));
+    const say=()=>wm6Greeting(title.textContent+"。"+wm11Items[i][3]+((i===5||i===0)?"":" 這個功能目前尚未開放。"));
     const prev=button("‹ 上一步",()=>{if(i>0){i--;paint();}});
     const next=button("下一步 ›",()=>{if(i===5)wm13Close();else{i++;paint();}},"primary");
     controls.append(prev,next,button("🔊 再聽一次",say),button("前往此功能",()=>{const n=i;wm13Close();wm11Go(n);}),button("結束教學",wm13Close));
@@ -1645,7 +1730,7 @@
       guide.target?.classList.add("wm13-focus");
       progress.textContent="🧸 暖暖小助手 · "+(i+1)+" / 6";
       title.textContent=wm11Items[i][1];
-      const message=wm11Items[i][3]+(i===5?"":"（目前尚未開放）");
+      const message=wm11Items[i][3]+((i===5||i===0)?"":"（目前尚未開放）");
       words.setAttribute("aria-label",message);
       prev.disabled=i===0;
       next.textContent=i===5?"完成教學 ♡":"下一步 ›";
@@ -1697,7 +1782,7 @@
     content.appendChild(grid);
     const notice=document.createElement("p");
     notice.className="notice";
-    notice.textContent="🌷 會員測試版：可編輯自己的資料，其餘社交功能尚未開放。";
+    notice.textContent="🌷 會員測試版：可編輯自己的資料，朋友功能可使用虛構資料練習，其餘社交功能尚未開放。";
     content.append(notice,button("‹ 返回會員中心",()=>{if(!saving)showMember(wm6Member);},"secondary wm11-return"));
     wm11Nav(-1);
     wm11Scroll();
