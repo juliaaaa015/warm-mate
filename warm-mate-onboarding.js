@@ -1972,7 +1972,7 @@
   function wm28Finish(){wm28Done();wm13Close();}
   function wm13Close() {
     if (!wm13Guide) return;
-    clearTimeout(wm13Guide.timer);
+    clearTimeout(wm13Guide.timer);clearTimeout(wm13Guide.autoTimer);
     wm13Guide.target?.classList.remove("wm13-focus");
     wm13Guide.box.remove();
     wm13Guide = null;
@@ -2056,7 +2056,7 @@
     const box=document.createElement("section");box.id="wm13-guide";
     const progress=document.createElement("small"),title=document.createElement("h3"),words=document.createElement("p"),controls=document.createElement("div");controls.className="wm13-controls";
     let i=Math.min(initial,steps.length-1);const guide={box,timer:null,target:null};wm13Guide=guide;
-    const say=()=>wm6Greeting(steps[i][0]+"。"+steps[i][1]);
+    const say=()=>wm6Greeting(featureBrief(steps[i][0],steps[i][1]));
     const prev=button("‹ 上一步",()=>{if(i>0){i--;paint();}else if(feature===1){wm26FriendLesson(5);}else{void wm27Lesson(feature-1,99);}});
     const next=button("下一步 ›",async()=>{if(i<steps.length-1){i++;paint();return;}wm13Close();if(feature<5){await wm27Lesson(feature+1);}else {wm28Done();await wm6Home();}},"primary");
     if(feature===1)root.wmTourAdvance=(kind)=>{if(wm13Guide!==guide||!root.isConnected)return false;const expected={quick:1,sticker:2,voice:3,send:4};if(expected[kind]!==i)return false;next.click();return true;};
@@ -2093,8 +2093,8 @@
     const box=document.createElement("section");box.id="wm13-guide";
     const progress=document.createElement("small"),title=document.createElement("h3"),words=document.createElement("p"),controls=document.createElement("div");controls.className="wm13-controls";
     let i=Math.min(initial,steps.length-1);const guide={box,timer:null,target:null};wm13Guide=guide;
-    const say=()=>wm6Greeting(steps[i][0]+"。"+steps[i][1]);
-    const prev=button("‹ 上一步",async()=>{if(i>0){i--;paint();}else{wm13Close();await wm6Home();const grid=content.querySelector(".wm6-grid");if(grid)wm13Start(grid);}});
+    const say=()=>wm6Greeting(featureBrief(steps[i][0],steps[i][1]));
+    const prev=button("‹ 上一步",async()=>{if(i>0){i--;paint();}else{wm13Close();await wm6Home();const grid=content.querySelector(".wm6-grid");if(grid){wm13Start(grid);clearTimeout(wm13Guide?.autoTimer);}}});
     const next=button("下一步 ›",()=>{if(i<steps.length-1){i++;paint();}else{wm13Close();void wm27Lesson(1);}},"primary");
     controls.append(prev,next,button("🔊 再聽一次",say),button("結束教學",wm28Finish));
     box.append(progress,title,words,controls);
@@ -2129,8 +2129,8 @@
     let i=initial;
     const guide={box,timer:null,target:null};
     wm13Guide=guide;
-    const lessons=["先取得自己的好友編號，開啟搜尋後可交換編號、搜尋會員、送出邀請，並接受或婉拒收到的邀請。也能查看好友名單。","先在練習交朋友區加入虛構好友，再進入聊天室。可以輸入文字、使用建議回覆、貼圖、錄音、試聽或取消錄音，再按傳送。真人聊天尚未開放。","未來可以依照興趣尋找社團、加入社團並參與交流。目前尚未開放。","未來可以查看活動內容、日期及報名資訊。目前尚未開放。","未來可以分享生活文字與照片、查看朋友的分享。目前尚未開放。","可以查看及修改姓名、性別、生日與個人照片，完成後儲存。"];
-    const say=()=>wm6Greeting(title.textContent+"。"+lessons[i]);
+    const lessons=["一起認識新朋友。","一起練習聊天。","看看興趣社團。","看看相約活動。","看看生活分享。","看看個人資料。"];
+    const say=()=>wm6Greeting(lessons[i]);
     const prev=button("‹ 上一步",()=>{if(i>0){i--;paint();}});
     const next=button("下一步 ›",()=>{if(i===0){wm26FriendLesson();return;}void wm27Lesson(i);},"primary");
     controls.append(prev,next);
@@ -2142,7 +2142,7 @@
     grid.before(box);
     function paint(){
       if(wm13Guide!==guide)return;
-      clearTimeout(guide.timer);
+      clearTimeout(guide.timer);clearTimeout(guide.autoTimer);
       guide.target?.classList.remove("wm13-focus");
       guide.target=grid.children[i];
       guide.target?.classList.add("wm13-focus");
@@ -2164,6 +2164,7 @@
         type();
       }
       say();
+      guide.autoTimer=setTimeout(()=>{if(wm13Guide===guide&&grid.isConnected)next.click();},3500);
     }
     paint();
     guide.target?.scrollIntoView({block:"nearest",behavior:"auto"});
