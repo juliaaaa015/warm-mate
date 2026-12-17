@@ -1961,12 +1961,15 @@
   }
   const wm13Style = document.createElement("style");
   wm13Style.textContent = `
-    #wm13-guide {margin:12px 0;padding:15px;background:rgba(226,242,255,.94);border:2px solid #b4d9f0;border-radius:28px;color:#274b65;text-align:left;box-shadow:0 3px 14px #729bb92b}
-    #wm13-guide h3 {font-size:22px;margin:5px 0;color:#234f70}
-    #wm13-guide p {font-size:19px;line-height:1.65;margin:8px 0;min-height:3em}
-    #wm13-guide .wm13-controls {display:flex;flex-wrap:wrap;gap:8px}
-    #login #wm13-guide button {flex:1 1 120px;max-width:none;margin:0;min-height:48px;font-size:17px;padding:8px}
-    #wm13-guide small {font-size:16px;font-weight:bold;color:#375d77}
+    #wm13-guide {box-sizing:border-box;width:100%;max-width:520px;margin:8px auto;padding:9px 12px;background:rgba(226,242,255,.88);border:1.5px solid #b4d9f0;border-radius:22px;color:#274b65;text-align:left;box-shadow:0 3px 12px #729bb925;backdrop-filter:blur(8px)}
+    #wm13-guide h3 {font-size:19px;margin:3px 0;color:#234f70}
+    #wm13-guide p {font-size:17px;line-height:1.45;margin:5px 0;min-height:0;overflow-wrap:anywhere}
+    #wm13-guide .wm13-controls {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+    #login #wm13-guide button {width:100%;max-width:none;margin:0;min-height:44px;font-size:15px;padding:5px;line-height:1.25}
+    #wm13-guide small {font-size:14px;font-weight:bold;color:#375d77}
+    #wm13-guide details {margin-top:5px}
+    #wm13-guide summary {cursor:pointer;min-height:36px;display:flex;align-items:center;font-size:15px;font-weight:bold}
+    @media(max-width:420px){#wm13-guide{padding:8px 10px}#wm13-guide p{font-size:16px}}
     #login .wm13-focus {outline:3px solid #dc9b42;outline-offset:2px;animation:wm13glow 2.5s ease-in-out infinite;font-weight:900!important}
     @keyframes wm13glow {0%,100%{box-shadow:0 0 0 3px #ffe4a4}50%{box-shadow:0 0 0 5px #fff1bc,0 0 18px #eabf62}}
     @media(prefers-reduced-motion:reduce){#login .wm13-focus{animation:none}}
@@ -1988,8 +1991,13 @@
     const say=()=>wm6Greeting(title.textContent+"。"+wm11Items[i][3]+((i===5||i===0||i===1)?"":" 這個功能目前尚未開放。"));
     const prev=button("‹ 上一步",()=>{if(i>0){i--;paint();}});
     const next=button("下一步 ›",()=>{if(i===5)wm13Close();else{i++;paint();}},"primary");
-    controls.append(prev,next,button("🔊 再聽一次",say),button("前往此功能",()=>{const n=i;wm13Close();wm11Go(n);}),button("結束教學",wm13Close));
-    box.append(progress,title,words,controls);
+    controls.append(prev,next);
+    const more=document.createElement("details");
+    const summary=document.createElement("summary");summary.textContent="更多教學操作";
+    const extra=document.createElement("div");extra.className="wm13-controls";
+    extra.append(button("🔊 再聽一次",say),button("前往此功能",()=>{const n=i;wm13Close();wm11Go(n);}),button("結束教學",wm13Close));
+    more.append(summary,extra);
+    box.append(progress,title,words,controls,more);
     grid.before(box);
     function paint(){
       if(wm13Guide!==guide)return;
@@ -1997,6 +2005,9 @@
       guide.target?.classList.remove("wm13-focus");
       guide.target=grid.children[i];
       guide.target?.classList.add("wm13-focus");
+      more.open=false;
+      if(i>=2)grid.after(box);else grid.before(box);
+      guide.target?.scrollIntoView({block:"nearest",behavior:"auto"});
       progress.textContent="🧸 暖暖小助手 · "+(i+1)+" / 6";
       title.textContent=wm11Items[i][1];
       const message=wm11Items[i][3]+((i===5||i===0||i===1)?"":"（目前尚未開放）");
@@ -2014,7 +2025,7 @@
       say();
     }
     paint();
-    box.scrollIntoView({block:"nearest",behavior:"auto"});
+    guide.target?.scrollIntoView({block:"nearest",behavior:"auto"});
   }
 
   async function wm6Home() {
